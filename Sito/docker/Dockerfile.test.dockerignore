@@ -9,3 +9,17 @@
 # baseContentApiPath is set in its config). It returns any file named in
 # ?action=, so keep it out of the image.
 Pagine/app/api.php
+
+# Files the site does not use (see docker/unused-files.md).
+Pagine/javafile/*.lpj
+Pagine/nomi/AG/Assets/*.mp4
+Pagine/nomi/AG/Assets/*.m4a
+Pagine/**/*.swf
+Pagine/file/laparola1.*.apk
+
+# Downloads for the LaParola desktop program. Left out on purpose: the program
+# gets them from www.laparola.net. Breaks the download links on
+# program/addins.php (v7/) and programma/windowsbeta.php (the two files below).
+Pagine/v7/
+Pagine/programma/LaParola.exe
+Pagine/programma/Westminster Leningrad Codex morfologico.laparola
