@@ -100,5 +100,41 @@ pipeline {
                 }
             }
         }
+
+        stage('Smoke tests') {
+            steps {
+                // Request every PHP page of the new site and check status, title and
+                // that no PHP error is shown (tests in Sito/tests/smoke, see its README).
+                // Hurl runs on the VM, in the stack's network, so it reaches the site as http://web.
+                sshagent(credentials: ['ddb361f4-b42d-4696-a07b-2c0a86840db4']) {
+                    sh 'rsync -a --delete Sito/tests/smoke/ $DEPLOY_HOST:$DEPLOY_DIR/smoke/'
+                    // Failed checks don't stop the build here: they are judged below.
+                    sh '''ssh $DEPLOY_HOST "docker run --rm --network laparola-pipeline_default \
+                            -v $DEPLOY_DIR/smoke:/smoke -w /smoke ghcr.io/orange-opensource/hurl:8.1.0 \
+                            --test --continue-on-error --jobs 8 --variable base=http://web \
+                            --report-junit report.xml --glob '*.hurl' > $DEPLOY_DIR/smoke/hurl.out 2>&1; \
+                            cat $DEPLOY_DIR/smoke/hurl.out"'''
+                    sh 'rsync -a $DEPLOY_HOST:$DEPLOY_DIR/smoke/report.xml smoke-report.xml'
+                    sh 'rsync -a $DEPLOY_HOST:$DEPLOY_DIR/smoke/hurl.out smoke-output.txt'
+                }
+
+                // Any failed check makes the build yellow (the junit step does that).
+                junit testResults: 'smoke-report.xml'
+
+                // A PHP Fatal or Parse error (the page is broken) makes it red.
+                script {
+                    def fatal = false
+                    for (failure in readFile('smoke-output.txt').split('\nerror: ')) {
+                        // Pages Hurl could not read (invalid UTF-8) also show this check: skip them.
+                        if (failure.contains('(Fatal error|Parse error)') && !failure.contains('could not decode')) {
+                            fatal = true
+                        }
+                    }
+                    if (fatal) {
+                        error('Smoke tests: some pages show a PHP Fatal or Parse error (see the log or Test Result)')
+                    }
+                }
+            }
+        }
     }
 }
