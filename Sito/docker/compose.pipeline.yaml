@@ -1,0 +1,67 @@
+# LaParola stack deployed by the LaParola-pipeline-full Jenkins job,
+# served at laparola-pipeline.mpero.net (Cloudflare Tunnel -> laparola-pipeline-web:80).
+#
+# The pipeline copies this file to the deploy folder on docker-external-vm as compose.yaml:
+#   ~/docker-containers/LaParola-pipeline/
+#     compose.yaml    this file
+#     .env            DB settings (created by hand, not in git)
+#     Database/       import data + import-tool.sh (copied from Sito/Database)
+#     Pagine/brani/   "brani difficili" data (copied from Sito/Pagine/brani)
+# The web image (laparola-web:pipeline) is built by Jenkins from docker/Dockerfile.test.
+
+name: laparola-pipeline
+
+services:
+  db:
+    image: mysql:5
+    container_name: laparola-pipeline-db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_HOST: ${MYSQL_ROOT_HOST}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --max_allowed_packet=128M
+      - --bind-address=0.0.0.0
+      - --secure-file-priv=/var/lib/mysql-files
+      - --innodb-autoinc-lock-mode=0
+    volumes:
+      - dbdata:/var/lib/mysql
+      # Import data, read by import-tool.sh with LOAD DATA INFILE.
+      - ./Database:/var/lib/mysql-files/data
+      - ./Pagine/brani:/var/lib/mysql-files/brani
+    # Healthy only once MySQL accepts connections, so `up --wait` waits for it
+    # before the import (the first start on an empty volume takes a while).
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      retries: 30
+
+  web:
+    image: laparola-web:pipeline
+    container_name: laparola-pipeline-web
+    restart: unless-stopped
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+    depends_on:
+      - db
+    networks:
+      - default
+      - proxy_internal_network   # shared with cloudflared
+
+# No published ports: the site is reached only through the Cloudflare Tunnel.
+
+networks:
+  proxy_internal_network:
+    external: true
+
+volumes:
+  dbdata:

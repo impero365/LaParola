@@ -1,0 +1,88 @@
+// LaParola-pipeline-full: build the web image and deploy the stack
+// to docker-external-vm, served at laparola-pipeline.mpero.net.
+// The stack is defined in Sito/docker/compose.pipeline.yaml.
+
+pipeline {
+    agent any
+
+    options {
+        disableConcurrentBuilds()
+        skipDefaultCheckout()                           // we do our own (shallow, Sito/ only) checkout below
+        buildDiscarder(logRotator(numToKeepStr: '10'))  // keep the logs of the last 10 builds
+    }
+
+    triggers {
+        githubPush()
+    }
+
+    environment {
+        DEPLOY_HOST = 'mattia@docker-external-vm.internal'
+        DEPLOY_DIR  = '/home/mattia/docker-containers/LaParola-pipeline'
+        IMAGE       = 'laparola-web:pipeline'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout([
+                    $class: 'GitSCM',
+                    branches: [[name: 'refs/heads/pipeline-test']],
+                    userRemoteConfigs: [[
+                        url: 'https://github.com/impero365/LaParola',
+                        refspec: '+refs/heads/pipeline-test:refs/remotes/origin/pipeline-test'
+                    ]],
+                    extensions: [
+                        [$class: 'CloneOption', shallow: true, depth: 1, noTags: false, reference: '', honorRefspec: false],
+                        [$class: 'SparseCheckoutPaths', sparseCheckoutPaths: [[path: 'Sito/']]]
+                    ],
+                    browser: [$class: 'GithubWeb', repoUrl: 'https://github.com/impero365/LaParola/']
+                ])
+            }
+        }
+
+        stage('Build image') {
+            steps {
+                sh 'docker build -f Sito/docker/Dockerfile.test -t $IMAGE Sito'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sshagent(credentials: ['ddb361f4-b42d-4696-a07b-2c0a86840db4']) {
+                    // Copy the image to the VM.
+                    sh 'docker save $IMAGE | ssh $DEPLOY_HOST docker load'
+
+                    // Copy the compose file and the import data. MySQL takes ownership of
+                    // the mounted data folders, so take them back first. No --delete on the
+                    // deploy folder itself: it holds the .env.
+                    sh 'ssh $DEPLOY_HOST "mkdir -p $DEPLOY_DIR/Pagine/brani && sudo chown -R mattia:mattia $DEPLOY_DIR"'
+                    sh 'rsync -a Sito/docker/compose.pipeline.yaml $DEPLOY_HOST:$DEPLOY_DIR/compose.yaml'
+                    sh 'rsync -a --delete Sito/Database/ $DEPLOY_HOST:$DEPLOY_DIR/Database/'
+                    sh 'rsync -a --delete Sito/Pagine/brani/ $DEPLOY_HOST:$DEPLOY_DIR/Pagine/brani/'
+
+                    // Start the stack (recreates the web container when the image changed).
+                    sh 'ssh $DEPLOY_HOST "cd $DEPLOY_DIR && docker compose up -d --wait --wait-timeout 300"'
+                }
+            }
+        }
+
+        stage('Import database') {
+            steps {
+                sshagent(credentials: ['ddb361f4-b42d-4696-a07b-2c0a86840db4']) {
+                    sh 'ssh $DEPLOY_HOST "cd $DEPLOY_DIR/Database && ./import-tool.sh --ignore-errors all"'
+                }
+            }
+        }
+
+        stage('Clean up old images') {
+            steps {
+                // The previous laparola-web:pipeline image lost its tag when the new one
+                // arrived ("dangling"): remove dangling images here and on the VM.
+                sh 'docker image prune -f'
+                sshagent(credentials: ['ddb361f4-b42d-4696-a07b-2c0a86840db4']) {
+                    sh 'ssh $DEPLOY_HOST docker image prune -f'
+                }
+            }
+        }
+    }
+}
