@@ -1,0 +1,11 @@
+# Build context for docker/Dockerfile.test: only the site pages
+# and the PHP settings file are needed.
+# (Docker uses this file instead of .dockerignore for Dockerfile.test.)
+*
+!Pagine/
+!docker/99-laparola.ini
+
+# Unused JSONP adapter of the Bible reader (app/ only uses it when
+# baseContentApiPath is set in its config). It returns any file named in
+# ?action=, so keep it out of the image.
+Pagine/app/api.php

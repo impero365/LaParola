@@ -1,0 +1,27 @@
+# Image for the LaParola web app (PHP + Apache + site pages).
+# The database stays a separate mysql:5 container (see docker-compose.yml).
+#
+# Build from Sito/ (the build context must be Sito/, not docker/):
+#   docker build -f docker/Dockerfile.test -t laparola-web:test .
+# Run (DB settings come from the environment, read by Pagine/conn.php):
+#   docker run -d -p 8080:80 -e DB_HOST=... -e DB_PORT=3306 \
+#     -e DB_USER=... -e DB_PASS=... -e DB_NAME=... laparola-web:test
+
+FROM php:8.1-apache
+
+# PHP extensions: mysqli for the database, intl (needs the ICU library).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libicu-dev \
+ && rm -rf /var/lib/apt/lists/* \
+ && docker-php-ext-install mysqli intl
+
+# Apache modules.
+RUN a2enmod rewrite headers
+
+# PHP settings (no php.ini, so PHP's built-in defaults apply, as in docker-compose.yml).
+COPY docker/99-laparola.ini $PHP_INI_DIR/conf.d/
+
+# Site pages. Owned by root, so Apache can read them but not change them.
+COPY Pagine/ /var/www/html/
+
+HEALTHCHECK CMD curl -fsS -o /dev/null http://localhost/ || exit 1
