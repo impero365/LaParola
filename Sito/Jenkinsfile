@@ -19,6 +19,7 @@ pipeline {
         DEPLOY_HOST = 'mattia@docker-external-vm.internal'
         DEPLOY_DIR  = '/home/mattia/docker-containers/LaParola-pipeline'
         IMAGE       = 'laparola-web:pipeline'
+        REGISTRY    = 'docker-internal:5000'    // Nexus, repository "docker-hosted"
     }
 
     stages {
@@ -43,6 +44,21 @@ pipeline {
         stage('Build image') {
             steps {
                 sh 'docker build -f Sito/docker/Dockerfile.test -t $IMAGE Sito'
+            }
+        }
+
+        stage('Push to repo') {
+            steps {
+                // Keep every build in Nexus as laparola-web:<build number>, for rollback.
+                withCredentials([usernamePassword(credentialsId: '12c2a54c-b7c1-4102-89fb-9986b6f2831f',  // "Nexus credentials"
+                        usernameVariable: 'NEXUS_USER', passwordVariable: 'NEXUS_PASS')]) {
+                    sh 'echo "$NEXUS_PASS" | docker login $REGISTRY -u "$NEXUS_USER" --password-stdin'
+                    sh 'docker tag $IMAGE $REGISTRY/laparola-web:$BUILD_NUMBER'
+                    sh 'docker push $REGISTRY/laparola-web:$BUILD_NUMBER'
+                    sh 'docker logout $REGISTRY'
+                }
+                // Drop the extra local tag again (the image itself stays as $IMAGE).
+                sh 'docker image rm $REGISTRY/laparola-web:$BUILD_NUMBER'
             }
         }
 
