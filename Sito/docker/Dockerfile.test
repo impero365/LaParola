@@ -22,6 +22,10 @@ RUN a2enmod rewrite headers
 COPY docker/99-laparola.ini $PHP_INI_DIR/conf.d/
 
 # Site pages. Owned by root, so Apache can read them but not change them.
-COPY Pagine/ /var/www/html/
+# Copied in two steps so that editing a page does not rebuild everything:
+# 1. The reader's texts: big (~1.3 GB) and rarely changed, so they get their own layer.
+COPY Pagine/app/content/ /var/www/html/app/content/
+# 2. Everything else (pages, images, styles): changes often, small layer.
+COPY --exclude=app/content Pagine/ /var/www/html/
 
 HEALTHCHECK CMD curl -fsS -o /dev/null http://localhost/ || exit 1
