@@ -2,8 +2,9 @@
 
 For the four files converted by hand from Latin-1 to UTF-8: `greco/font.php`,
 `testojsonp.php`, `greco/parola.php` and `vistesto.php` (which shows the Bible
-text on `testo.php` and on the other pages listed below), and for the Berea
-script (`berea.js`), which still sends references in Latin-1.
+text on `testo.php` and on the other pages listed below), for the Berea script
+(`berea.js`) and for the reference of `testo.php` and `testop.php`
+(`tabella_var.php`), which now accepts Latin-1 references.
 
 Run them after the commit is deployed. The links point to the pipeline site;
 for another copy of the site, change the address.
@@ -15,14 +16,17 @@ for another copy of the site, change the address.
 3. Paste the whole content of `browser-tests.js` and press Enter
    (Firefox may ask you to type `allow pasting` first).
 
-It runs the 42 tests below and prints a table with PASS, FAIL or NEEDS DATA
+It runs the 63 tests below and prints a table with PASS, FAIL or NEEDS DATA
 (the test needs database tables that are not imported on that site), then a
 summary line. The tests below have the same IDs, to check a single one by hand.
 
 Before the deploy, on the old code, 6 tests fail: F1, F2, P1, P2, V14, V23 (the
 problems this conversion fixes) and P5 needs the Greek data. After the deploy,
-all should pass except P5 until the Greek tables are imported, and B3, B5, B6
-until the Berea problem is fixed (see "Berea" below).
+all should pass except P5 until the Greek tables are imported.
+
+The Berea and reference tests (B, R) were added with the fix for Latin-1
+references. Before that fix is deployed, 18 of them fail: B3, B5–B8, R1–R4, R7–R10,
+R13–R16, R19. The other R tests check cases that must not change.
 
 ## Checking one page by hand
 
@@ -98,7 +102,7 @@ Everything else must look exactly as before.
 | V2 | [Giovanni 3:16](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+3:16) | heading "Giovanni 3:16"; "Perché Dio ha tanto amato il mondo…" | same |
 | V3 | [Giosuè 1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1) | tab title "La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)"; heading "Giosuè 1"; 18 verses; "il SIGNORE parlò a Giosuè, figlio di Nun" | same |
 | V4 | [Giosue 1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosue+1) (no accent) | heading "Giosuè 1"; 18 verses | same |
-| V5 | [Giosu%E8 1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1) (old Latin-1 link) | heading "Giosuè 1"; 18 verses. The tab title shows "Giosu� 1": known, it comes from testo.php, not changed here | same |
+| V5 | [Giosu%E8 1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1) (old Latin-1 link) | heading "Giosuè 1"; 18 verses (the title is checked by R1) | same |
 | V6 | [Gs 1:1-3](https://laparola-pipeline.mpero.net/testo.php?riferimento=Gs+1:1-3) (abbreviation) | heading "Giosuè 1:1-3"; 3 verses | same |
 | V7 | [Gv 3,16-18](https://laparola-pipeline.mpero.net/testo.php?riferimento=Gv+3,16-18) (comma format) | heading "Giovanni 3,16-18"; 3 verses | same |
 | V8 | [Matteo 5:1-3](https://laparola-pipeline.mpero.net/testo.php?riferimento=Matteo+5:1-3) | section titles "Il sermone sul monte" and "Le beatitudini"; "«Beati i poveri in spirito, perché di loro è il regno dei cieli" with « » | same |
@@ -138,11 +142,11 @@ function `escape()`, which is not UTF-8:
 |---|---|---|
 | Giosuè 1:1 | `Giosu%E8%201%3A1` (Latin-1 byte) | `Giosu%C3%A8%201%3A1` |
 
-The fix is in two places: the script should use `encodeURIComponent()` (B5, B6),
-and `testop.php` should still accept `escape()` links (B3), because copies of the
-old script on other websites keep sending them.
+The fix is in two places: the script uses `encodeURIComponent()` (B5–B8), and
+`testop.php` still accepts `escape()` links (B3), because copies of the old script
+on other websites keep sending them (see "Reference of testo.php and testop.php").
 
-| ID | Open | Expected | Now |
+| ID | Open | Expected | Before the fix |
 |---|---|---|---|
 | B1 | [testojsonp.php, as Berea calls it](https://laparola-pipeline.mpero.net/testojsonp.php?cb=scriptCallback&riferimento=Giosu%E8%201%3A1) | starts with `scriptCallback({"Testo":`, contains `<h1>Giosu&egrave; 1:1</h1>`; console check `OK` | passes |
 | B2 | [testop.php, as Berea calls it](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%E8%201%3A1) | heading "Giosuè 1:1"; "il SIGNORE parlò a Giosuè, figlio di Nun" | passes |
@@ -150,17 +154,66 @@ old script on other websites keep sending them.
 | B4 | [testop.php, UTF-8 link](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%C3%A8%201%3A1) | tab title "Giosuè 1:1"; heading "Giosuè 1:1" (what a fixed Berea would get) | passes |
 | B5 | [berea.js](https://laparola-pipeline.mpero.net/berea.js) (packed: the file other sites load) | builds the URLs with `encodeURIComponent()`, no `escape()` | **fails**: `escape(a)` twice |
 | B6 | [berea_codice.js](https://laparola-pipeline.mpero.net/berea_codice.js) (readable source of berea.js), lines 44 and 187 | same as B5 | **fails**: `escape(riferimento)` |
+| B7 | berea.js | its `testoBrano("Giosuè 1:1")` and `popupRif("Giosuè 1:1")` build `…testojsonp.php?cb=scriptCallback&riferimento=Giosu%C3%A8%201%3A1` and `…testop.php?riferimento=Giosu%C3%A8%201%3A1` | **fails**: `Giosu%E8%201%3A1` |
+| B8 | berea_codice.js | same as B7 | **fails**: `Giosu%E8%201%3A1` |
 
 B5 reads the packed script without running it: the console script unpacks it to
 text (`berea.js` is `eval(function(p,a,c,k,e,r){…})`) and searches the text.
+B7 and B8 run the script's two functions with a fake page (`LPNnoscript` skips the
+scan of the page) and record the URLs, without loading them. They can only be run
+from the console script.
+
+`berea.js` was changed by replacing the word `escape` in the packer's word list
+with `encodeURIComponent`: that word is used only by the two calls. Unpacked, the
+new file is the old one with exactly those two calls changed.
+
+## Reference of testo.php and testop.php (tabella_var.php)
+
+`tabella_var.php` reads the reference for `testo.php`, `testop.php`, `ricerca.php`
+and `ricercap.php`. It now turns a Latin-1 reference into UTF-8. Latin-1
+references come from old copies of Berea (`escape()`), from the Latin-1 home
+pages (`index.html` and the others: their form sends `homepage=s`) and from old
+links. Before, they made the page invalid UTF-8.
+
+Also changed with it:
+- the search box on `testo.php` (`tabella.php` line 13) now reads the reference as
+  UTF-8: a normal link like `Giosu%C3%A8+1` showed `GiosuÃ¨ 1` there;
+- the link "Indirizzo di questa pagina" is always UTF-8 (no more `utf8_encode()`
+  with `homepage=s`, which gave `Giosu%C3%83%C2%A8` for a UTF-8 reference);
+- `utf8=1` no longer turns the reference into Latin-1, and `vistesto.php`
+  (line 43) converts it for its parser whatever `utf8` says.
+
+Each test checks the tab title, the headings, the search box, the two links at
+the bottom of `testo.php` ("Indirizzo di questa pagina", "Indirizzo del testo
+continuo") and the "Non capisco" message, and that the page is valid UTF-8.
+
+| ID | Open | Expected | Before the fix |
+|---|---|---|---|
+| R1 | [testo.php, Latin-1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1) | title "La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)"; box `Giosu&egrave; 1`; page link `riferimento=Giosu%C3%A8+1` | title "Giosu� 1"; link `Giosu%E8+1` |
+| R2 | [Latin-1 from the home page form](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1&homepage=s) | same title; box `Giosuè 1`; link `Giosu%C3%A8+1` | title "Giosu� 1" |
+| R3 | [UTF-8, normal link](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1) | same title; box `Giosu&egrave; 1`; link `Giosu%C3%A8+1` | box `GiosuÃ¨ 1` |
+| R4 | [UTF-8 with homepage=s](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&homepage=s) | same title; box `Giosuè 1`; link `Giosu%C3%A8+1` | box `GiosuÃ¨ 1`; link `Giosu%C3%83%C2%A8+1` |
+| R5 | [ASCII](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+3:16) | title "La Sacra Bibbia - Giovanni 3:16 (Nuova Riveduta)"; box `Giovanni 3:16`; link `Giovanni+3%3A16`; app link `v1=JN3_16` | same |
+| R6 | [ASCII with homepage=s](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+3:16&homepage=s) | same as R5 | same |
+| R7 | [UTF-8 with utf8=1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&utf8=1) | title with "Giosuè 1"; heading "Giosuè 1"; link `riferimento=Giosu%C3%A8+1&utf8=1` | title "Giosu� 1"; link `Giosu%E8+1` |
+| R8 | [as escape() sends it](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8%201%3A1) | title "La Sacra Bibbia - Giosuè 1:1 (Nuova Riveduta)"; link `Giosu%C3%A8+1%3A1` | title "Giosu� 1:1" |
+| R9 | [Latin-1 « »](https://laparola-pipeline.mpero.net/testo.php?riferimento=%ABGiovanni+3:16%BB) | title "La Sacra Bibbia - «Giovanni 3:16» (Nuova Riveduta)"; "Non capisco il riferimento «Giovanni 3:16»." | `�Giovanni 3:16�` |
+| R10 | [UTF-8 « »](https://laparola-pipeline.mpero.net/testo.php?riferimento=%C2%ABGiovanni+3:16%C2%BB) | same as R9; box `&laquo;Giovanni 3:16&raquo;` | box `&Acirc;&laquo;…` |
+| R11 | [`<b>Giovanni 3:16`](https://laparola-pipeline.mpero.net/testo.php?riferimento=%3Cb%3EGiovanni+3:16) | `<` `>` removed: title "…bGiovanni 3:16…", heading "Baruc 3:16" (the `b` is read as Baruc) | same |
+| R12 | [no reference](https://laparola-pipeline.mpero.net/testo.php) | title "La Sacra Bibbia - Genesi 1:1 (Nuova Riveduta)"; box empty; link `/testo.php?versioni[]=Nuova+Riveduta` | same |
+| R13 | [Latin-1, two versions](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1:1&versioni[]=Nuova+Riveduta&versioni[]=C.E.I.) | title "La Sacra Bibbia - Giosuè 1:1 (Nuova Riveduta, C.E.I.)"; two headings; both versions in both links | title "Giosu� 1:1" |
+| R14 | [testop.php, Latin-1](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%E8+1) | title "Giosuè 1" | "Giosu� 1" |
+| R15 | [testop.php, utf8=1](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%C3%A8+1&utf8=1) | title "Giosuè 1"; heading "Giosuè 1" | "Giosu� 1" |
+| R16 | [testop.php, Latin-1 « »](https://laparola-pipeline.mpero.net/testop.php?riferimento=%ABGiovanni+3:16%BB) | title "«Giovanni 3:16»"; "Non capisco il riferimento «Giovanni 3:16»." | `�Giovanni 3:16�` |
+| R17 | [testop.php, ASCII](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giovanni+3:16) | title "Giovanni 3:16" | same |
+| R18 | [testop.php, no reference](https://laparola-pipeline.mpero.net/testop.php) | title "Genesi 1:1" | same |
+| R19 | [old link with utf8=1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1&utf8=1), then its "Indirizzo di questa pagina" | the link opens "Giosuè 1" with the right title | the link page shows "Giosu? 1" |
 
 ## Known differences
 
-- A reference with **Latin-1** quotation marks (`%AB…%BB` in the URL, sent only by
-  old Latin-1 pages) now shows `�` in the "Non capisco il riferimento" message;
-  before, it showed « ». References with UTF-8 quotation marks (V14), which is
-  what browsers send today, are fixed instead.
-- V5: the tab title of old Latin-1 links (`Giosu%E8`) still shows `�`. It comes from
-  `testo.php`, which prints the reference as it was received, not from vistesto.php.
 - `vistesto.php` still converts a UTF-8 reference to Latin-1 before parsing it
-  (lines 43-44). It works (V3) and was left as is.
+  (lines 43-46). It works (V3) and was left as is.
+- `testojsonp.php` and `js.php` read the reference themselves, not through
+  `tabella_var.php`. `testojsonp.php` already handles Latin-1 references (B1).
+- The search phrase and passage of `ricerca.php` (`frase`, `brano` in
+  `tabella_var.php`) still use `homepage=s` and `utf8=1` as before: not changed.

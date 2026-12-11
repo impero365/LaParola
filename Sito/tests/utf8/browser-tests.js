@@ -197,6 +197,96 @@
   });
   T('B6', 'berea_codice.js (source of berea.js) encodes as UTF-8', '/berea_codice.js',
     p => bereaScript(p.text.replace(/^\s*\/\/.*$/gm, '')));   // commented-out lines do not count
+  // Run the real testoBrano() and popupRif() of the script, with a fake page, and look at
+  // the URLs they build. LPNnoscript skips the scan of the page; nothing is loaded or opened.
+  const bereaUrls = code => {
+    const urls = [], node = () => ({setAttribute(k, v) { if (k === 'src') urls.push(v); }, appendChild() {}, style: {}});
+    const fakeDocument = {createElement: node, createTextNode: t => ({nodeValue: t}), getElementsByTagName: () => [node()]};
+    const fakeWindow = {open(u) { urls.push(u); return {focus() {}}; }};
+    const f = new Function('LPNnoscript', 'LPNversione', 'document', 'window', 'finpopup',
+      code + '\n;return {testoBrano, popupRif};')(true, '', fakeDocument, fakeWindow, null);
+    f.testoBrano(bereaRef); f.popupRif(bereaRef);
+    return urls;
+  };
+  const bereaCalls = urls => all(
+    expect(urls[0] === 'https://www.laparola.net/testojsonp.php?cb=scriptCallback&riferimento=Giosu%C3%A8%201%3A1', 'popup URL: ' + urls[0]),
+    expect(urls[1] === 'https://www.laparola.net/testop.php?riferimento=Giosu%C3%A8%201%3A1', 'window URL: ' + urls[1]));
+  T('B7', 'berea.js: the URLs it builds are UTF-8', '/berea.js', p => {
+    try { return bereaCalls(bereaUrls(new Function('return ' + p.text.trim().replace(/^eval/, ''))())); }
+    catch (e) { return 'cannot run berea.js: ' + e.message; }
+  });
+  T('B8', 'berea_codice.js: the URLs it builds are UTF-8', '/berea_codice.js', p => {
+    try { return bereaCalls(bereaUrls(p.text)); }
+    catch (e) { return 'cannot run berea_codice.js: ' + e.message; }
+  });
+
+  // --- tabella_var.php: the reference of testo.php and testop.php -------------
+  // It now turns a Latin-1 reference (Berea's escape(), the Latin-1 home pages with
+  // homepage=s, old links) into UTF-8. Checked: title, search box, "Indirizzo di
+  // questa pagina" link, "testo continuo" link, headings, message. The ASCII,
+  // empty and <b> cases must stay exactly as before.
+  const field = (html, re) => (html.match(re) || [, null])[1];
+  const pageFields = html => ({
+    title: title(html), h1: h1s(html),
+    box: field(html, /name="riferimento" id="libri"[^>]*value="([^"]*)"/),
+    link: field(html, /Indirizzo di questa pagina:<\/i><br \/><a href="https:\/\/www\.laparola\.net([^"]*)"/),
+    app: field(html, /Indirizzo del testo continuo:<\/i><br \/><a href="https:\/\/www\.laparola\.net\/app\/\?([^"]*)"/),
+    message: field(html, /(Non capisco il riferimento [^<]*)/),
+  });
+  const reference = (id, what, path, want) => T(id, what, path, p => {
+    const got = pageFields(p.text);
+    return all(isUtf8(p), noReplacement(p), ...Object.entries(want).map(([k, v]) =>
+      expect(JSON.stringify(got[k]) === JSON.stringify(v), `${k}: ${JSON.stringify(got[k])}`)));
+  });
+  const NR = '&versioni[]=Nuova+Riveduta', giosue1 = {h1: ['Giosuè 1'], app: 'w1=bible&t1=local%3Anr&v1=JS1_1'};
+  reference('R1', 'testo: Latin-1 reference (old link)', '/testo.php?riferimento=Giosu%E8+1',
+    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosu&egrave; 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
+  reference('R2', 'testo: Latin-1, from the home page form', '/testo.php?riferimento=Giosu%E8+1&homepage=s',
+    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosuè 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
+  reference('R3', 'testo: UTF-8 reference (normal link)', '/testo.php?riferimento=Giosu%C3%A8+1',
+    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosu&egrave; 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
+  reference('R4', 'testo: UTF-8 with homepage=s', '/testo.php?riferimento=Giosu%C3%A8+1&homepage=s',
+    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosuè 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
+  reference('R5', 'testo: ASCII reference (unchanged)', '/testo.php?riferimento=Giovanni+3:16',
+    {title: 'La Sacra Bibbia - Giovanni 3:16 (Nuova Riveduta)', h1: ['Giovanni 3:16'], box: 'Giovanni 3:16',
+     link: '/testo.php?riferimento=Giovanni+3%3A16' + NR, app: 'w1=bible&t1=local%3Anr&v1=JN3_16'});
+  reference('R6', 'testo: ASCII with homepage=s (unchanged)', '/testo.php?riferimento=Giovanni+3:16&homepage=s',
+    {title: 'La Sacra Bibbia - Giovanni 3:16 (Nuova Riveduta)', h1: ['Giovanni 3:16'], box: 'Giovanni 3:16',
+     link: '/testo.php?riferimento=Giovanni+3%3A16' + NR, app: 'w1=bible&t1=local%3Anr&v1=JN3_16'});
+  reference('R7', 'testo: UTF-8 with utf8=1', '/testo.php?riferimento=Giosu%C3%A8+1&utf8=1',
+    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosu&egrave; 1', link: '/testo.php?riferimento=Giosu%C3%A8+1&utf8=1' + NR});
+  reference('R8', 'testo: as escape() sends it', '/testo.php?riferimento=Giosu%E8%201%3A1',
+    {title: 'La Sacra Bibbia - Giosuè 1:1 (Nuova Riveduta)', h1: ['Giosuè 1:1'], box: 'Giosu&egrave; 1:1',
+     link: '/testo.php?riferimento=Giosu%C3%A8+1%3A1' + NR, app: 'w1=bible&t1=local%3Anr&v1=JS1_1'});
+  reference('R9', 'testo: Latin-1 « » (not a reference)', '/testo.php?riferimento=%ABGiovanni+3:16%BB',
+    {title: 'La Sacra Bibbia - «Giovanni 3:16» (Nuova Riveduta)', h1: [], box: '&laquo;Giovanni 3:16&raquo;',
+     link: '/testo.php?riferimento=%C2%ABGiovanni+3%3A16%C2%BB' + NR, message: 'Non capisco il riferimento &laquo;Giovanni 3:16&raquo;.'});
+  reference('R10', 'testo: UTF-8 « » (not a reference)', '/testo.php?riferimento=%C2%ABGiovanni+3:16%C2%BB',
+    {title: 'La Sacra Bibbia - «Giovanni 3:16» (Nuova Riveduta)', h1: [], box: '&laquo;Giovanni 3:16&raquo;',
+     link: '/testo.php?riferimento=%C2%ABGiovanni+3%3A16%C2%BB' + NR, message: 'Non capisco il riferimento &laquo;Giovanni 3:16&raquo;.'});
+  reference('R11', 'testo: < > removed (unchanged)', '/testo.php?riferimento=%3Cb%3EGiovanni+3:16',
+    {title: 'La Sacra Bibbia - bGiovanni 3:16 (Nuova Riveduta)', h1: ['Baruc 3:16'], box: 'bGiovanni 3:16',
+     link: '/testo.php?riferimento=bGiovanni+3%3A16' + NR});
+  reference('R12', 'testo: no reference (unchanged)', '/testo.php',
+    {title: 'La Sacra Bibbia - Genesi 1:1 (Nuova Riveduta)', h1: ['Genesi 1:1'], box: '', link: '/testo.php?versioni[]=Nuova+Riveduta',
+     app: 'w1=bible&t1=local%3Anr&v1=GN1_1'});
+  reference('R13', 'testo: Latin-1, two versions', '/testo.php?riferimento=Giosu%E8+1:1&versioni[]=Nuova+Riveduta&versioni[]=C.E.I.',
+    {title: 'La Sacra Bibbia - Giosuè 1:1 (Nuova Riveduta, C.E.I.)', h1: ['Giosuè 1:1', 'Giosuè 1:1'], box: 'Giosu&egrave; 1:1',
+     link: '/testo.php?riferimento=Giosu%C3%A8+1%3A1' + NR + '&versioni[]=C.E.I.',
+     app: 'w1=bible&t1=local%3Anr&v1=JS1_1&w2=bible&t2=local%3Acei1974&v2=JS1_1'});
+  reference('R14', 'testop: Latin-1 reference', '/testop.php?riferimento=Giosu%E8+1', {title: 'Giosuè 1', h1: ['Giosuè 1']});
+  reference('R15', 'testop: UTF-8 with utf8=1', '/testop.php?riferimento=Giosu%C3%A8+1&utf8=1', {title: 'Giosuè 1', h1: ['Giosuè 1']});
+  reference('R16', 'testop: Latin-1 « »', '/testop.php?riferimento=%ABGiovanni+3:16%BB',
+    {title: '«Giovanni 3:16»', h1: [], message: 'Non capisco il riferimento &laquo;Giovanni 3:16&raquo;.'});
+  reference('R17', 'testop: ASCII reference (unchanged)', '/testop.php?riferimento=Giovanni+3:16', {title: 'Giovanni 3:16', h1: ['Giovanni 3:16']});
+  reference('R18', 'testop: no reference (unchanged)', '/testop.php', {title: 'Genesi 1:1', h1: ['Genesi 1:1']});
+  T('R19', 'testo: the "Indirizzo di questa pagina" link opens the same passage', '/testo.php?riferimento=Giosu%E8+1&utf8=1', async p => {
+    const link = pageFields(p.text).link;
+    if (!link) return 'no link';
+    const q = await load(link.replace(/&amp;/g, '&'));
+    return all(isUtf8(q), expect(title(q.text) === 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', 'title of the link: ' + title(q.text)),
+      expect(h1s(q.text)[0] === 'Giosuè 1', 'heading of the link: ' + h1s(q.text)[0]));
+  });
 
   // --- run -------------------------------------------------------------------
   const results = [];
@@ -204,7 +294,7 @@
     let result, problem = '';
     try {
       const p = await load(t.path);
-      problem = p.status !== 200 ? 'HTTP ' + p.status : t.check(p);
+      problem = p.status !== 200 ? 'HTTP ' + p.status : await t.check(p);
     } catch (e) { problem = 'error: ' + e.message; }
     result = problem === 'NEEDS DATA' ? 'NEEDS DATA' : problem ? 'FAIL' : 'PASS';
     results.push({test: t.id, what: t.what, result, problem: problem === 'NEEDS DATA' ? '' : problem, url: BASE + t.path});
