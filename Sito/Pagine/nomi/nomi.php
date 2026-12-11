@@ -4,8 +4,10 @@ if (isset($_REQUEST["nome"])) {
   $nome = str_replace("<", "", $nome); // affinché tag HTML non possono essere inseriti nella pagina
   $nome = str_replace(">", "", $nome);
 }
-else
+else {
   header("Location: http://".$_SERVER['HTTP_HOST']."/nomi/");
+  exit;
+}
 
 $iniziale=0;
 if (isset($_REQUEST["i"]))

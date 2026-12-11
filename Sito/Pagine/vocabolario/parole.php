@@ -5,8 +5,10 @@ if (isset($_REQUEST["parola"])) {
   $parola = str_replace(">", "", $parola);
   $parola = str_replace("\"", "»", $parola);
 }
-else
+else {
   header("Location: https://".$_SERVER['HTTP_HOST']."/vocabolario/");
+  exit;
+}
 
 include("../conn.php");
 
