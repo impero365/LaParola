@@ -40,7 +40,9 @@ global $libri_abbr_eng;
 global $formato_rif_trovato;
 global $utf8;
     $utf8 = (isset($utf8)?$utf8:0);
-    if ($utf8==0 && mb_detect_encoding($a, 'UTF-8, ISO-8859-1')=='UTF-8')
+    // The parser works in Latin-1. References now always arrive in UTF-8 (tabella_var.php
+    // converts the Latin-1 ones), also with utf8=1, which used to send them in Latin-1.
+    if (mb_detect_encoding($a, 'UTF-8, ISO-8859-1')=='UTF-8')
         $a = utf8_decode($a);
 
 $libri_usati = array();

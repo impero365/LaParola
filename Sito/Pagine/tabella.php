@@ -10,7 +10,7 @@ include("autolibri.php");
 <div>
 	<p style="text-align:left">
 	<label for="libri">Brano da visualizzare:<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
-    <input class="text" name="riferimento" id="libri" title="Digita qui il riferimento di un brano" tabindex="1" value="<? echo $riferimento==$riferimento_predefinito?"":($homepage=="s"?utf8_encode($riferimento):htmlentities(urldecode($riferimento), 0, "ISO-8859-1"));?>" />
+    <input class="text" name="riferimento" id="libri" title="Digita qui il riferimento di un brano" tabindex="1" value="<? echo $riferimento==$riferimento_predefinito?"":($homepage=="s"?$riferimento:htmlentities(urldecode($riferimento), 0, "UTF-8"));?>" />
     </p>
 </div>
         <p style="text-align:left"><label for="versioni">Testo/i da visualizzare:</label><br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;

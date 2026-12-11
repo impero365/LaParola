@@ -40,8 +40,8 @@ function testoBrano(riferimento)
     var nuovoScript = document.createElement('script');
     nuovoScript.setAttribute('type', 'text/javascript');
     nuovoScript.setAttribute('charset', 'utf-8');
-    //nuovoScript.setAttribute('src', "/testojsonp.php?cb=scriptCallback&riferimento=" + escape(riferimento) + getVersioneDaMostrare());
-    nuovoScript.setAttribute('src', "https://www.laparola.net/testojsonp.php?cb=scriptCallback&riferimento=" + escape(riferimento) + getVersioneDaMostrare());
+    //nuovoScript.setAttribute('src', "/testojsonp.php?cb=scriptCallback&riferimento=" + encodeURIComponent(riferimento) + getVersioneDaMostrare());
+    nuovoScript.setAttribute('src', "https://www.laparola.net/testojsonp.php?cb=scriptCallback&riferimento=" + encodeURIComponent(riferimento) + getVersioneDaMostrare());
     document.getElementsByTagName("head")[0].appendChild(nuovoScript);
 }
 
@@ -184,7 +184,7 @@ function mout(e) {
 
 function popupRif(riferimento) {
 // anche nel file popup.js
-	finpopup = window.open('https://www.laparola.net/testop.php?riferimento=' + escape(riferimento) + getVersioneDaMostrare(),'popup','height=400,width=300,resizable=1,scrollbars=1,screenX=0,screenY=0,left=0,top=0,toolbar=0,location=0,directories=0,status=0,menubar=0');
+	finpopup = window.open('https://www.laparola.net/testop.php?riferimento=' + encodeURIComponent(riferimento) + getVersioneDaMostrare(),'popup','height=400,width=300,resizable=1,scrollbars=1,screenX=0,screenY=0,left=0,top=0,toolbar=0,location=0,directories=0,status=0,menubar=0');
 	finpopup.focus();
 }
 
