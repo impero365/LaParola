@@ -11,7 +11,7 @@ function sanitizeVariabile($v) {
 header("Content-type: text/html; charset=utf-8");
 $fontuni = (isset($_REQUEST["greco_fontuni"])?$_REQUEST["greco_fontuni"]:"");
 $fontuni = sanitizeVariabile($fontuni);
-$p = (isset($_REQUEST["p"])?$_REQUEST["p"]:"aßßa");
+$p = (isset($_REQUEST["p"])?$_REQUEST["p"]:"Î±Î²Î²Î±"); // Abba (GVocab.Radice is UTF-8 Greek)
 $p = sanitizeVariabile($p);
 $vers = (int)(isset($_REQUEST["vers"])?$_REQUEST["vers"]:0);
 $lin = (isset($_REQUEST["greco_lingua"])?$_REQUEST["greco_lingua"]:"");
@@ -150,7 +150,7 @@ else {
       	echo "<p><a href=\"http://www.perseus.tufts.edu/hopper/morph?l=$p\">Perseus Digital Library</a></p>\n";
 		echo "<p><a href=\"http://logeion.uchicago.edu/index.html#$p\">University of Chicago's Logion lexicon</a></p>\n";
 //      	echo "<h3>ZHubert</h3>";
-//      	echo "<p><a href=\"http://www.zhubert.com/word?root=$p\">Un dizionario inglese</a>, con alcune informazioni mancanti per il sito non è più attivo</p>\n";
+//      	echo "<p><a href=\"http://www.zhubert.com/word?root=$p\">Un dizionario inglese</a>, con alcune informazioni mancanti per il sito non Ã¨ piÃ¹ attivo</p>\n";
       	if ($row["NumeroStrong"]!="" && $row["NumeroStrong"]!="0") {
       		echo "<h3>Ulrik Sandborg-Petersen</h3>";
       		echo "<p><a href=\"http://greeklexicon.org/lexicon/strongs/".$row["NumeroStrong"]."\">Vocabolario di Strong</a></p>\n";

@@ -10,7 +10,7 @@ $libri_es = array("","Genesis","Exodus","Leviticus","Numbers","Deuteronomy","Jos
 $libri_abb = array("","Gen","Eso","Le","Nu","De","Gios","Giudic","Ru","1Sam","2Sam","1Re","2Re","1Cr","2Cr","Esd","Ne","Tob","Giudit","Est","1Macc","2Macc","Giob","Sal","Prov","Ec","CC","Sap","Sir","Is","Ger","Lam","Bar","Ez","Da","Os","Gioe","Am","Abd","Gion","Mi","Na","Abac","So","Ag","Zac","Mal","Mat","Mar","Lu","Giov","At","Ro","1Co","2Co","Ga","Ef","Fili","Col","1Te","2Te","1Ti","2Ti","Tit","File","Eb","Giac","1P","2P","1G","2G","3G","Giuda","Ap");
 $libri_abbr = array("ge"=>1,"gn"=>1,"eo"=>2,"es"=>2,"le"=>3,"lv"=>3,"nm"=>4,"nu"=>4,"de"=>5,"dt"=>5,"gios"=>6,"gs"=>6,"gc"=>7,"gdc"=>7,"giudic"=>7,"rt"=>8,"ru"=>8,"1s"=>9,"isam"=>9,"2s"=>10,"iis"=>10,"1r"=>11,"ir"=>11,"2r"=>12,"iir"=>12,"1cr"=>13,"icr"=>13,"2cr"=>14,"iicr"=>14,"ed"=>15,"esd"=>15,"ne"=>16,"tb"=>17,"to"=>17,"giudit"=>18,"est"=>19,"et"=>19,"1m"=>20,"im"=>20,"2m"=>21,"iim"=>21,"gb"=>22,"giob"=>22,"sal"=>23,"sl"=>23,"p"=>24,"ec"=>25,"q"=>25,"ca"=>26,"cc"=>26,"ct"=>26,"sap"=>27,"si"=>28,"is"=>29,"ger"=>30,"gr"=>30,"la"=>31,"b"=>32,"ez"=>33,"da"=>34,"dn"=>34,"o"=>35,"gioe"=>36,"gl"=>36,"am"=>37,"abd"=>38,"ad"=>38,"gion"=>39,"mi"=>40,"na"=>41,"aba"=>42,"ac"=>42,"h"=>42,"so"=>43,"ag"=>44,"z"=>45,"mal"=>46,"ml"=>46,"mat"=>47,"mt"=>47,"mar"=>48,"mc"=>48,"mr"=>48,"lc"=>49,"lu"=>49,"giov"=>50,"gv"=>50,"at"=>51,"rm"=>52,"ro"=>52,"1co"=>53,"ico"=>53,"2co"=>54,"iico"=>54,"ga"=>55,"ef"=>56,"fili"=>57,"fl"=>57,"cl"=>58,"co"=>58,"1te"=>59,"1ts"=>59,"ite"=>59,"its"=>59,"2te"=>60,"2ts"=>60,"iite"=>60,"iits"=>60,"1ti"=>61,"1tm"=>61,"iti"=>61,"itm"=>61,"2ti"=>62,"2tm"=>62,"iiti"=>62,"iitm"=>62,"ti"=>63,"tt"=>63,"file"=>64,"fm"=>64,"eb"=>65,"gia"=>66,"gm"=>66,"1p"=>67,"ip"=>67,"2p"=>68,"iip"=>68,"1g"=>69,"ig"=>69,"2g"=>70,"iig"=>70,"3g"=>71,"iiig"=>71,"gd"=>72,"giuda"=>72,"ap"=>73);
 $libri_abbr_eng = array("ge"=>1,"gn"=>1,"eo"=>2,"ex"=>2,"le"=>3,"lv"=>3,"nm"=>4,"nu"=>4,"de"=>5,"dt"=>5,"jos"=>6,"js"=>6,"judg"=>7,"jg"=>7,"rt"=>8,"ru"=>8,"1s"=>9,"is"=>9,"2s"=>10,"iis"=>10,"1k"=>11,"ik"=>11,"2k"=>12,"iik"=>12,"1ch"=>13,"ich"=>13,"2ch"=>14,"iich"=>14,"ez"=>15,"ne"=>16,"est"=>19,"et"=>19,"jb"=>22,"job"=>22,"ps"=>23,"pr"=>24,"pv"=>24,"ec"=>25,"q"=>25,"ss"=>26,"sg"=>26,"so"=>26,"is"=>29,"jer"=>30,"jr"=>30,"la"=>31,"ez"=>33,"da"=>34,"dn"=>34,"ho"=>35,"joe"=>36,"jl"=>36,"am"=>37,"ob"=>38,"jon"=>39,"mi"=>40,"na"=>41,"ha"=>42,"hb"=>42,"zep"=>43,"zp"=>43,"hag"=>44,"hg"=>44,"zec"=>45,"zc"=>45,"mal"=>46,"ml"=>46,"mat"=>47,"mt"=>47,"mar"=>48,"mk"=>48,"mr"=>48,"lk"=>49,"lu"=>49,"joh"=>50,"jn"=>50,"ac"=>51,"rm"=>52,"ro"=>52,"1co"=>53,"ico"=>53,"2co"=>54,"iico"=>54,"ga"=>55,"ep"=>56,"phili"=>57,"cl"=>58,"co"=>58,"1th"=>59,"1ts"=>59,"ith"=>59,"its"=>59,"2th"=>60,"2ts"=>60,"iith"=>60,"iits"=>60,"1ti"=>61,"1tm"=>61,"iti"=>61,"itm"=>61,"2ti"=>62,"2tm"=>62,"iiti"=>62,"iitm"=>62,"ti"=>63,"tt"=>63,"phile"=>64,"phm"=>64,"phlm"=>64,"heb"=>65,"ja"=>66,"jm"=>66,"1p"=>67,"ip"=>67,"2p"=>68,"iip"=>68,"1j"=>69,"ij"=>69,"2j"=>70,"iij"=>70,"3j"=>71,"iiij"=>71,"jude"=>72,"jd"=>72,"re"=>73,"rv"=>73);
-// nota non c'Ë l'apocrifa in inglese
+// nota non c'√® l'apocrifa in inglese
 
 //if (!isset($non_includere_quot))
 //  include("quot.php");
@@ -20,7 +20,7 @@ function val3as($x) {
 }
 
 function analizza_versione($ver) {
-// Restituisce una string, il primo carattere Ë il tipo della versione (v=versione o c=commentario), gli altri il numero della versione nel db
+// Restituisce una string, il primo carattere √® il tipo della versione (v=versione o c=commentario), gli altri il numero della versione nel db
 global $conn;
   $sql = "SELECT id_t,tipo FROM Versioni WHERE nome=\"$ver\"";
   $risultato = "v0";
@@ -67,15 +67,15 @@ if (strlen($RifLungo)==0)
 $posdp = strpos($RifLungo, ":");
 if ($posdp==0)
   $posdp=strlen($RifLungo);
-else if ($RifLungo[$posdp-1]<"0" || $RifLungo[$posdp-1]>"9") // solo se preceduto da un numero Ë un vero divisore
+else if ($RifLungo[$posdp-1]<"0" || $RifLungo[$posdp-1]>"9") // solo se preceduto da un numero √® un vero divisore
 	$posdp=strlen($RifLungo);
 $posvir = strpos($RifLungo, ",");
 if ($posvir==0)
   $posvir=strlen($RifLungo);
-else if ($RifLungo[$posvir-1]<"0" || $RifLungo[$posvir-1]>"9") // solo se preceduto da un numero Ë un vero divisore
+else if ($RifLungo[$posvir-1]<"0" || $RifLungo[$posvir-1]>"9") // solo se preceduto da un numero √® un vero divisore
 	$posvir=strlen($RifLungo);
 $TipoRif = ($posvir<$posdp?2:1); // 2 per 2P 3,4.7; 1 per 2P 3:4,7
-if ($TipoRif==1 && $posvir>$posdp) // in casi come 2P3, che puÚ essere tutti e due i tipi, non diamo valore al formato trovato
+if ($TipoRif==1 && $posvir>$posdp) // in casi come 2P3, che pu√≤ essere tutti e due i tipi, non diamo valore al formato trovato
   $formato_rif_trovato = "dv";
 if ($TipoRif==2)
   $formato_rif_trovato = "vp";
@@ -406,7 +406,7 @@ if ($ris=mysqli_query($conn, "$sql")) {
     $testo_versetto = $row["Testo"];
     $rif_versetto = $row["Versetto"];
     if ($PrimaRiga==1 && $vtipo=='c' && $versetto_precedente_trovato==0 && ($row["Libro"]!=$l1 || $row["Capitolo"]!=$c1 || $row["Versetto"]!=$v1)) {
-       // in un commentario, dove il commento Ë per un brano, trova l'ultimo commento prima del primo versetto richiesto se non ha un commento
+       // in un commentario, dove il commento √® per un brano, trova l'ultimo commento prima del primo versetto richiesto se non ha un commento
        $sql = "SELECT Libro,Capitolo,Versetto,Testo FROM Versetti WHERE id_t=$versione AND Libro=$l1 AND Capitolo=$c1 AND Versetto<$v1 ORDER BY Versetto DESC";
        $ris2=mysqli_query($conn, "$sql");
        $row2=mysqli_fetch_array($ris2);
@@ -419,7 +419,7 @@ if ($ris=mysqli_query($conn, "$sql")) {
     $titolo_versetto0 = "";
 	$testo_versetto_inizio = "";
     $pos = strrpos ($testo_versetto, "^");
-    $testo_versetto = str_replace("ß", "@", $testo_versetto);
+    $testo_versetto = str_replace("¬ß", "@", $testo_versetto);
     if (!$pos === false) {
       $titolo_versetto = substr($testo_versetto, 0, $pos);
       $testo_versetto = substr($testo_versetto, $pos+1);
@@ -574,7 +574,7 @@ if ($ris=mysqli_query($conn, "$sql")) {
 }
 else
   errore2("interrogazione database per versetti");
-return str_replace("ª", "&raquo;", str_replace("´","&laquo;", str_replace("Ó","&icirc;",$testo)));
+return str_replace("¬ª", "&raquo;", str_replace("¬´","&laquo;", str_replace("√Æ","&icirc;",$testo)));
 }
 
 /**
@@ -699,11 +699,11 @@ global $formato_rif_trovato;
     }
 
     if ($xml==0) {
-      if ($nVersioni_v<2) $vers_mult="x"; // non mettiamo il table se c'Ë solo una versione della Bibbia
+      if ($nVersioni_v<2) $vers_mult="x"; // non mettiamo il table se c'√® solo una versione della Bibbia
       if ($vers_mult=="v") {
         $testo .= "<table style=\"width:100%\" rules=\"cols\" cellpadding=\"5px\" border=\"1\" frame=\"void\"><tr valign=\"top\">";
 //        $testo .= "<table rules=\"cols\" cellpadding=\"5px\" border=\"1\" frame=\"void\" style=\"table-layout: fixed\"><tr valign=\"top\">";
-//        table-layout:fixed d‡ problemi con IE6,7 in modalit‡ strict (che la pagina Ë con questo DOCTYPE)
+//        table-layout:fixed d√† problemi con IE6,7 in modalit√† strict (che la pagina √® con questo DOCTYPE)
         $larghezza_col = 100 / $nVersioni_v;
     }
       $comm_fatto = 0;
@@ -723,7 +723,7 @@ global $formato_rif_trovato;
          }
 
          $urlversione = $versioni[$i];
-         if ($urlversione=="Bibbia della Gioia") $urlversione="La Parola &egrave; Vita"; // perchÈ il nome della versione Ë stato cambiato
+         if ($urlversione=="Bibbia della Gioia") $urlversione="La Parola &egrave; Vita"; // perch√© il nome della versione √® stato cambiato
          if ($urlversione=="Volgare") $urlversione="Bibbia in Volgare";
          if ($urlversione=="Nuova Riveduta 1994") $urlversione="Nuova Riveduta (1994)";
          if ($urlversione=="CommentarioNT") $urlversione="Commentario del Nuovo Testamento";
@@ -794,8 +794,8 @@ $testobrano = get_brano(substr($versioni_id_CEI,1), $versioni_id_CEI[0], $libro_
   }
   else
     $testo .= "</results>\n";
-    $testo = str_replace("ª", "&raquo;", str_replace("´", "&laquo;", $testo));
-//    $testo = str_replace("í", "'", $testo);
+    $testo = str_replace("¬ª", "&raquo;", str_replace("¬´", "&laquo;", $testo));
+//    $testo = str_replace("‚Äô", "'", $testo);
     return $testo;
 }
 ?>

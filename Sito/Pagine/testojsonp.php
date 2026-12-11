@@ -16,14 +16,14 @@ if (count($versioni)>1)
   unset($versioni[count($versioni)-1]);
 
 $riferimento = (isset($_REQUEST["riferimento"])?$_REQUEST["riferimento"]:"Genesi 1:1");
-$riferimento = str_replace("<", "", $riferimento); // affinché tag HTML non possono essere inseriti nella pagina
+$riferimento = str_replace("<", "", $riferimento); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $riferimento = str_replace(">", "", $riferimento);
 
 $cb = $_GET['cb'];
-$cb = str_replace("<", "", $cb); // affinché tag HTML non possono essere inseriti nella pagina
+$cb = str_replace("<", "", $cb); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $cb = str_replace(">", "", $cb);
 
 include("conn.php");
 include("vistesto.php");
-echo $cb . "({\"Testo\":\"" . str_replace(array("«","»","\"","<h3>","\n"), array("&laquo;","&raquo;","&quot;","<h3 class='LPNBerea'>", ""), gettesto($riferimento,$versioni,0,$formato_rif,$vers_mult)) . "\"});";
+echo $cb . "({\"Testo\":\"" . str_replace(array("Â«","Â»","\"","<h3>","\n"), array("&laquo;","&raquo;","&quot;","<h3 class='LPNBerea'>", ""), gettesto($riferimento,$versioni,0,$formato_rif,$vers_mult)) . "\"});";
 ?>

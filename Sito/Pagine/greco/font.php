@@ -1,10 +1,10 @@
 <?
 header("Content-type: text/html; charset=utf-8");
 $fontuni = (isset($_REQUEST["greco_fontuni"])?$_REQUEST["greco_fontuni"]:"");
-  $fontuni = str_replace("<", "", $fontuni); // affinché tag HTML non possono essere inseriti nella pagina
+  $fontuni = str_replace("<", "", $fontuni); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $fontuni = str_replace(">", "", $fontuni);
 $lin = (isset($_REQUEST["greco_lingua"])?$_REQUEST["greco_lingua"]:"");
-  $lin = str_replace("<", "", $lin); // affinché tag HTML non possono essere inseriti nella pagina
+  $lin = str_replace("<", "", $lin); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $lin = str_replace(">", "", $lin);
 if ($lin=="")
    if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) $lin=substr($_SERVER['HTTP_ACCEPT_LANGUAGE'],0,2);
@@ -17,7 +17,7 @@ if ($lin=="")
 <meta name="keywords" content="<?if ($lin=="it") echo "font,unicode,Nuovo Testamento,bibbia,critica testuale,manoscritti,manoscritto,varianti,variante"; else echo "font,unicode,New Testament,Bible,text criticism,manuscript,manuscripts,variant,variants";?>" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="stylesheet" href="/stili/stilebase_old.css" type="text/css" />
-<!-- da fare da canc se capo.php è inserito -->
+<!-- da fare da canc se capo.php Ã¨ inserito -->
 <style type="text/css">
 .uni {
 font-family: <?if ($fontuni!="") echo $fontuni.","?>Galatia SIL,Gentium,Cardo,Oxoniensis,Vusillus Old Face,Athena,Caslon,Hindsight Unicode,Chrysanthi Unicode,Monospace,OldStandard,Palatino Linotype,Tahoma;
