@@ -1,0 +1,81 @@
+# UTF-8 conversion tests
+
+Checks, on the website, the conversion of 50 PHP files in `Sito/Pagine` from
+Latin-1 (ISO-8859-1) to UTF-8. They are written for [Hurl](https://hurl.dev),
+like the smoke tests, and run the same way.
+
+They live in their own folder because `tests/smoke/generate.py` deletes every
+`*.hurl` in `tests/smoke/` when it runs.
+
+## What changed in the site
+
+- The 50 files were converted with `iconv -f ISO-8859-1 -t UTF-8` (no BOM).
+  Converting them back gives the original files byte for byte.
+- `htmlentities(..., 0, "ISO-8859-1")` became
+  `htmlentities(..., ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8")` in `bibbia/libro.php`,
+  `bibbia/capitolo.php`, `bibbia/index.php`, `commentario/libro.php`,
+  `commentario/index.php` and `commentario/commentario.php`. Without this,
+  "Giosuè" (now UTF-8) would show as "GiosuÃ¨".
+- The two emails now say `charset=utf-8`: `quotcron.php` (daily reading) and
+  `studi/pwspedita.php` (password reminder).
+
+Not converted yet (they need changes by hand): `greco/index.php`, `greco/font.php`,
+`greco/parola.php`, `vistesto.php`, `testojsonp.php`.
+
+## Files
+
+- `visible.hurl`: pages whose output changes. They contain the accented text as
+  real UTF-8 (`gesù`, `Giosuè`, `canonicità`, ...) and no double conversion (`Ã`).
+- `unchanged.hurl`: pages where the accented characters were only in PHP comments.
+  The page must look the same as before: same title, no `Parse error`, valid UTF-8.
+
+Every body or xpath check makes Hurl decode the page as UTF-8, so any Latin-1
+byte left in a page fails with `could not decode response body with charset 'UTF-8'`.
+
+## Run
+
+Against the pipeline site:
+
+```sh
+cd Sito/tests/utf8
+hurl --test --continue-on-error --variable base=https://laparola-pipeline.mpero.net *.hurl
+```
+
+On the VM, inside the stack's network (like the smoke tests):
+
+```sh
+docker run --rm --network laparola-pipeline_default -v "$PWD":/t -w /t \
+  ghcr.io/orange-opensource/hurl:8.1.0 --test --continue-on-error --variable base=http://web --glob '*.hurl'
+```
+
+Before the conversion is deployed, 41 of the 52 requests fail with
+`could not decode` (the other 11 pages were already valid UTF-8).
+After it, all of them should pass.
+
+## Which test covers which file
+
+| Converted file | Test | File |
+|---|---|---|
+| `capo.php` | `/novita.php`: keyword `gesù`, meta charset | visible |
+| `keywords.php` | `/keywords.php`: keyword `gesù` | visible |
+| `bibbia/libro.php` | `/bibbia/libro.php?n=6`: `Giosuè`, link `Giosu%C3%A81` that still opens Joshua 1 | visible |
+| `bibbia/capitolo.php` | `/bibbia/capitolo.php?libro=6&capitolo=1`: `Giosuè 1` | visible |
+| `bibbia/index.php` | `/bibbia/index.php`: `Giosuè` in the list | visible |
+| `commentario/libro.php` | `/commentario/libro.php?n=6` and `?n=47` | visible |
+| `abbrev.php` | `/abbrev.php` | visible |
+| `riassunti/riassunto.php` | `?libro=6&capitolo=1`: keyword `Giosuè` | visible |
+| `panoramica/chiesa.php` | `tribù` in the text | visible |
+| `intro/*.php` (11 files) | description, keywords, image alt text | visible |
+| `funzioni.php` | `/letture.php` (includes it) | unchanged |
+| `bibbia/bibbia.php`, `greco/*` (9 files), `inserire_ricerca.php`, `sinossi_testo.php`, `ricercam.php`, `testom.php`, `wiki.php`, `wikip.php`, `nomi/nomi.php`, `studi/*` (10 files) | the page itself | unchanged |
+| `greco/zhubert.php` | not tested: already broken on PHP 8 (curly-brace string offsets) | |
+| `quotcron.php` | not tested: requesting it sends the daily email to all subscribers | |
+
+The two emails (`quotcron.php`, `studi/pwspedita.php`) cannot be checked from the website.
+
+## Known differences
+
+- `commentario/libro.php?n=6` and `abbrev.php` show "Giosu", not "Giosuè": the name
+  comes from the database, and `Database/libri.txt` (Latin-1) was cut short when it
+  was imported into the `utf8mb4` database. After `libri.txt` is converted and
+  imported again, change the `commentario/libro.php?n=6` checks to `== "Giosuè"`.
