@@ -16,7 +16,7 @@ pipeline {
     }
 
     environment {
-        DEPLOY_HOST = 'mattia@docker-external-vm.internal'
+        DEPLOY_HOST = 'mattia@docker-external'
         DEPLOY_DIR  = '/home/mattia/docker-containers/LaParola-pipeline'
         IMAGE       = 'laparola-web:pipeline'
         REGISTRY    = 'docker-internal:5000'    // Nexus, repository "docker-hosted"
