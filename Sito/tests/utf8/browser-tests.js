@@ -167,6 +167,37 @@
       v && expect(plain(v).includes('Non capisco il riferimento «Giovanni 3:16».'), 'message: ' + plain(v || '').slice(0, 60)));
   });
 
+  // --- Berea (berea.js): the script other sites embed to show Bible passages --
+  // It builds its URLs with escape(), which is not UTF-8: "Giosuè 1:1" becomes
+  // "Giosu%E8%201%3A1" (Latin-1 byte), instead of "Giosu%C3%A8%201%3A1".
+  const bereaRef = 'Giosuè 1:1';
+  T('B1', 'Berea popup (testojsonp) with escape()', '/testojsonp.php?cb=scriptCallback&riferimento=' + escape(bereaRef), p => {
+    const j = jsonp(p);
+    return all(isUtf8(p), expect(j, 'not valid JSONP'),
+      j && expect(h1s(j.data.Testo)[0] === 'Giosuè 1:1', 'heading: ' + h1s(j.data.Testo)[0]));
+  });
+  T('B2', 'Berea window (testop) with escape(): passage found', '/testop.php?riferimento=' + escape(bereaRef),
+    p => all(expect(h1s(p.text)[0] === 'Giosuè 1:1', 'heading: ' + h1s(p.text)[0]),
+      expect(plain(p.text).includes('il SIGNORE parlò a Giosuè, figlio di Nun'), 'verse text missing')));
+  T('B3', 'Berea window (testop) with escape(): title and UTF-8', '/testop.php?riferimento=' + escape(bereaRef),
+    p => all(isUtf8(p), expect(title(p.text) === 'Giosuè 1:1', 'title: ' + title(p.text))));
+  T('B4', 'Berea window (testop) with UTF-8 URL', '/testop.php?riferimento=' + encodeURIComponent(bereaRef),
+    p => all(isUtf8(p), expect(title(p.text) === 'Giosuè 1:1', 'title: ' + title(p.text)),
+      expect(h1s(p.text)[0] === 'Giosuè 1:1', 'heading: ' + h1s(p.text)[0])));
+  // The script must encode references as UTF-8 (encodeURIComponent), not with escape().
+  const bereaScript = code => all(
+    expect(!/[^.\w]escape\(/.test(code), 'uses escape()'),
+    expect((code.match(/encodeURIComponent\(/g) || []).length >= 2, 'does not use encodeURIComponent()'));
+  T('B5', 'berea.js (packed, loaded by other sites) encodes as UTF-8', '/berea.js', p => {
+    // Unpack the eval(function(p,a,c,k,e,r){...}) wrapper to text, without running the script.
+    let code;
+    try { code = new Function('return ' + p.text.trim().replace(/^eval/, ''))(); }
+    catch (e) { return 'cannot unpack berea.js: ' + e.message; }
+    return bereaScript(code);
+  });
+  T('B6', 'berea_codice.js (source of berea.js) encodes as UTF-8', '/berea_codice.js',
+    p => bereaScript(p.text.replace(/^\s*\/\/.*$/gm, '')));   // commented-out lines do not count
+
   // --- run -------------------------------------------------------------------
   const results = [];
   for (const t of tests) {

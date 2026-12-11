@@ -2,7 +2,8 @@
 
 For the four files converted by hand from Latin-1 to UTF-8: `greco/font.php`,
 `testojsonp.php`, `greco/parola.php` and `vistesto.php` (which shows the Bible
-text on `testo.php` and on the other pages listed below).
+text on `testo.php` and on the other pages listed below), and for the Berea
+script (`berea.js`), which still sends references in Latin-1.
 
 Run them after the commit is deployed. The links point to the pipeline site;
 for another copy of the site, change the address.
@@ -14,13 +15,14 @@ for another copy of the site, change the address.
 3. Paste the whole content of `browser-tests.js` and press Enter
    (Firefox may ask you to type `allow pasting` first).
 
-It runs the 36 tests below and prints a table with PASS, FAIL or NEEDS DATA
+It runs the 42 tests below and prints a table with PASS, FAIL or NEEDS DATA
 (the test needs database tables that are not imported on that site), then a
 summary line. The tests below have the same IDs, to check a single one by hand.
 
 Before the deploy, on the old code, 6 tests fail: F1, F2, P1, P2, V14, V23 (the
 problems this conversion fixes) and P5 needs the Greek data. After the deploy,
-all should pass except P5 until the Greek tables are imported.
+all should pass except P5 until the Greek tables are imported, and B3, B5, B6
+until the Berea problem is fixed (see "Berea" below).
 
 ## Checking one page by hand
 
@@ -124,6 +126,33 @@ For every V test: no `�` or `Ã` on the page, and the console check says `OK`.
 | V23 | [js.php, «Giovanni 3:16»](https://laparola-pipeline.mpero.net/js.php?q=%7B%22riferimento%22%3A%22%C2%ABGiovanni%203%3A16%C2%BB%22%2C%22versione%22%3A%22Nuova%20Riveduta%22%7D) | a JSON string with "Non capisco il riferimento &laquo;Giovanni 3:16&raquo;." | empty page: `json_encode()` failed on the invalid byte |
 
 `testojsonp.php` (J1–J3 above) also uses vistesto.php.
+
+## Berea (berea.js)
+
+Other websites embed `berea.js` (see `berea.php`): it finds Bible references in
+their pages and shows the passage, from `testojsonp.php` (popup in the page) or
+`testop.php` (popup window). It builds those URLs with the old JavaScript
+function `escape()`, which is not UTF-8:
+
+| Text | `escape()` (what Berea sends) | UTF-8 (`encodeURIComponent()`) |
+|---|---|---|
+| Giosuè 1:1 | `Giosu%E8%201%3A1` (Latin-1 byte) | `Giosu%C3%A8%201%3A1` |
+
+The fix is in two places: the script should use `encodeURIComponent()` (B5, B6),
+and `testop.php` should still accept `escape()` links (B3), because copies of the
+old script on other websites keep sending them.
+
+| ID | Open | Expected | Now |
+|---|---|---|---|
+| B1 | [testojsonp.php, as Berea calls it](https://laparola-pipeline.mpero.net/testojsonp.php?cb=scriptCallback&riferimento=Giosu%E8%201%3A1) | starts with `scriptCallback({"Testo":`, contains `<h1>Giosu&egrave; 1:1</h1>`; console check `OK` | passes |
+| B2 | [testop.php, as Berea calls it](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%E8%201%3A1) | heading "Giosuè 1:1"; "il SIGNORE parlò a Giosuè, figlio di Nun" | passes |
+| B3 | same as B2 | tab title "Giosuè 1:1"; console check `OK` | **fails**: title "Giosu� 1:1", page not valid UTF-8 (`testop.php` prints the reference as received) |
+| B4 | [testop.php, UTF-8 link](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%C3%A8%201%3A1) | tab title "Giosuè 1:1"; heading "Giosuè 1:1" (what a fixed Berea would get) | passes |
+| B5 | [berea.js](https://laparola-pipeline.mpero.net/berea.js) (packed: the file other sites load) | builds the URLs with `encodeURIComponent()`, no `escape()` | **fails**: `escape(a)` twice |
+| B6 | [berea_codice.js](https://laparola-pipeline.mpero.net/berea_codice.js) (readable source of berea.js), lines 44 and 187 | same as B5 | **fails**: `escape(riferimento)` |
+
+B5 reads the packed script without running it: the console script unpacks it to
+text (`berea.js` is `eval(function(p,a,c,k,e,r){…})`) and searches the text.
 
 ## Known differences
 

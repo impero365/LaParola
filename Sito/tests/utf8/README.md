@@ -38,7 +38,7 @@ Not converted yet (needs a rewrite of the Greek search): `greco/index.php`.
   The page must look the same as before: same title, no `Parse error`, valid UTF-8.
 - `browser-tests.md`: tests to run in the browser for `greco/font.php`,
   `testojsonp.php`, `greco/parola.php` and `vistesto.php`, one by one.
-- `browser-tests.js`: the same 36 tests, all at once: paste it in the browser
+- `browser-tests.js`: the same 42 tests, all at once: paste it in the browser
   console on the site to test; it prints a table of PASS / FAIL.
 
 Every body or xpath check makes Hurl decode the page as UTF-8, so any Latin-1
