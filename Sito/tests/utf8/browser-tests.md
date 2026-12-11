@@ -1,0 +1,137 @@
+# UTF-8 conversion: tests to run in the browser
+
+For the four files converted by hand from Latin-1 to UTF-8: `greco/font.php`,
+`testojsonp.php`, `greco/parola.php` and `vistesto.php` (which shows the Bible
+text on `testo.php` and on the other pages listed below).
+
+Run them after the commit is deployed. The links point to the pipeline site;
+for another copy of the site, change the address.
+
+## Fastest: run every test at once
+
+1. Open https://laparola-pipeline.mpero.net/ (or any page of the site to test).
+2. Open the console: F12, tab "Console".
+3. Paste the whole content of `browser-tests.js` and press Enter
+   (Firefox may ask you to type `allow pasting` first).
+
+It runs the 36 tests below and prints a table with PASS, FAIL or NEEDS DATA
+(the test needs database tables that are not imported on that site), then a
+summary line. The tests below have the same IDs, to check a single one by hand.
+
+Before the deploy, on the old code, 6 tests fail: F1, F2, P1, P2, V14, V23 (the
+problems this conversion fixes) and P5 needs the Greek data. After the deploy,
+all should pass except P5 until the Greek tables are imported.
+
+## Checking one page by hand
+
+**Is the page valid UTF-8?** Open the page, paste this in the console:
+
+```js
+fetch(location.href).then(r => r.arrayBuffer()).then(b => {
+  try { new TextDecoder('utf-8', {fatal: true}).decode(b); console.log('OK: valid UTF-8'); }
+  catch (e) { console.log('FAIL: NOT valid UTF-8'); }
+});
+```
+
+**Broken accents** look like `�` (a byte that is not UTF-8) or `Ã¨`, `Ã©`
+(UTF-8 read twice). Search the page and the source (Ctrl+U) with Ctrl+F.
+
+---
+
+## greco/font.php
+
+What changed: three `é`/`è` were Latin-1. Two are in PHP comments. The third is
+in an HTML comment (`<!-- da fare da canc se capo.php è inserito -->`) that is
+sent to the browser: it was the only byte that made this page invalid UTF-8.
+The rest of the file (the Greek) was already UTF-8 and is unchanged.
+
+| ID | Open | Check | Expected | Before |
+|---|---|---|---|---|
+| F1 | [font.php](https://laparola-pipeline.mpero.net/greco/font.php?greco_lingua=en) | console check | `OK: valid UTF-8` | `FAIL` |
+| F2 | same | source (Ctrl+U), search `da canc` | `<!-- da fare da canc se capo.php è inserito -->` | `capo.php � inserito` |
+| F3 | same | the table of fonts | heading "How to see the Greek letters"; each row shows `βίβλος γενέσεως Ἰησοῦ Χριστοῦ` in Greek letters with accents (boxes only for fonts you don't have) | same |
+| F4 | [font.php in Italian](https://laparola-pipeline.mpero.net/greco/font.php?greco_lingua=it) | tab title | "La Sacra Bibbia - Manoscritti del Nuovo Testamento - Font" | same |
+| F5 | [with greco_fontuni=`<b>Cardo</b>`](https://laparola-pipeline.mpero.net/greco/font.php?greco_lingua=en&greco_fontuni=%3Cb%3ECardo%3C/b%3E) | source, search `font-family:` | `font-family: bCardo/b,Galatia SIL,...` (`<` `>` removed, line 4) | same |
+
+## testojsonp.php
+
+What changed: two `é` in comments, and `«` `»` in the replacement on line 28.
+The text that reaches line 28 already uses `&laquo;`/`&raquo;`, so the output
+is the same as before. The page returns JSONP (`f({"Testo":"..."});`), shown as plain text.
+
+| ID | Open | Expected | Before |
+|---|---|---|---|
+| J1 | [Giovanni 3:16](https://laparola-pipeline.mpero.net/testojsonp.php?cb=f&riferimento=Giovanni+3:16) | starts with `f({"Testo":"<!-- RESULT LIST START -->`, ends with `"});`, contains `<h1>Giovanni 3:16</h1>`; console check `OK` | same |
+| J2 | [Giosuè 1:1-9](https://laparola-pipeline.mpero.net/testojsonp.php?cb=f&riferimento=Giosu%C3%A8+1:1-9) | contains `<h1>Giosu&egrave; 1:1-9</h1>` and `&laquo;`; no `«`, `»`, `Ã`, `�` as characters | same |
+| J3 | [callback `<b>f`](https://laparola-pipeline.mpero.net/testojsonp.php?cb=%3Cb%3Ef&riferimento=Giovanni+3:16) | starts with `bf({"Testo":` (`<` `>` removed, line 23) | same |
+
+## greco/parola.php
+
+What changed: an `è` and a `ù` in a comment, and the default word (line 14).
+The default, shown when no word is given, was `"aßßa"`: the word Abba written for
+an old Greek font, where `ß` is shown as β. On a UTF-8 page it appeared as
+`a��a` and it never matched the Greek vocabulary (`GVocab.Radice` is UTF-8 Greek).
+It is now `αββα`, the same word as in the vocabulary data.
+
+| ID | Open | Expected | Before |
+|---|---|---|---|
+| P1 | [parola.php, no word](https://laparola-pipeline.mpero.net/greco/parola.php?greco_lingua=en) | tab title "Greek New Testament - αββα"; heading "αββα in the New Testament"; console check `OK` | `a��a`; `FAIL` |
+| P2 | [parola.php, no word, Italian](https://laparola-pipeline.mpero.net/greco/parola.php?greco_lingua=it) | tab title "La Sacra Bibbia - Nuovo Testamento greco - αββα"; heading "αββα nel Nuovo Testamento" | `a��a` |
+| P3 | [word Ἀαρών](https://laparola-pipeline.mpero.net/greco/parola.php?greco_lingua=en&p=%E1%BC%88%CE%B1%CF%81%E1%BD%BD%CE%BD) | heading "Ἀαρών in the New Testament" | same |
+| P4 | [word `<b>αββα`](https://laparola-pipeline.mpero.net/greco/parola.php?greco_lingua=en&p=%3Cb%3E%CE%B1%CE%B2%CE%B2%CE%B1) | heading "bαββα in the New Testament" (`<` `>` removed) | same |
+| P5 | P1 link | below the heading: "Definitions", "Thayer" with `Abba = "father"` | needs the Greek tables (`import-tool.sh ntmss`); until then the page shows `Table '...GVocab' doesn't exist` |
+
+## vistesto.php
+
+What changed: comments, and three replacements that now look for UTF-8 characters:
+`§` → `@` in the verse text (line 422), and `«` `»` `î` → entities (lines 577, 797).
+The database returns UTF-8, so the old Latin-1 forms never matched it.
+Everything else must look exactly as before.
+
+### Through testo.php (the main Bible page)
+
+| ID | Open | Expected | Before |
+|---|---|---|---|
+| V1 | [testo.php, no reference](https://laparola-pipeline.mpero.net/testo.php) | heading "Genesi 1:1"; "Nel principio Dio creò i cieli e la terra" | same |
+| V2 | [Giovanni 3:16](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+3:16) | heading "Giovanni 3:16"; "Perché Dio ha tanto amato il mondo…" | same |
+| V3 | [Giosuè 1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1) | tab title "La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)"; heading "Giosuè 1"; 18 verses; "il SIGNORE parlò a Giosuè, figlio di Nun" | same |
+| V4 | [Giosue 1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosue+1) (no accent) | heading "Giosuè 1"; 18 verses | same |
+| V5 | [Giosu%E8 1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1) (old Latin-1 link) | heading "Giosuè 1"; 18 verses. The tab title shows "Giosu� 1": known, it comes from testo.php, not changed here | same |
+| V6 | [Gs 1:1-3](https://laparola-pipeline.mpero.net/testo.php?riferimento=Gs+1:1-3) (abbreviation) | heading "Giosuè 1:1-3"; 3 verses | same |
+| V7 | [Gv 3,16-18](https://laparola-pipeline.mpero.net/testo.php?riferimento=Gv+3,16-18) (comma format) | heading "Giovanni 3,16-18"; 3 verses | same |
+| V8 | [Matteo 5:1-3](https://laparola-pipeline.mpero.net/testo.php?riferimento=Matteo+5:1-3) | section titles "Il sermone sul monte" and "Le beatitudini"; "«Beati i poveri in spirito, perché di loro è il regno dei cieli" with « » | same |
+| V9 | [Matteo 5:3 in two versions](https://laparola-pipeline.mpero.net/testo.php?riferimento=Matteo+5:3&versioni[]=Nuova+Riveduta&versioni[]=C.E.I.) | two columns: "…perché di loro è il regno dei cieli" (Nuova Riveduta) and "…perché di essi è il regno dei cieli" (C.E.I.) | same |
+| V10 | [Romani 8:28; Giovanni 3:16](https://laparola-pipeline.mpero.net/testo.php?riferimento=Romani+8:28;+Giovanni+3:16) | two headings: "Romani 8:28", "Giovanni 3:16" | same |
+| V11 | [Salmi 23](https://laparola-pipeline.mpero.net/testo.php?riferimento=Salmi+23) (whole chapter) | heading "Salmi 23"; 6 verses | same |
+| V12 | [Matteo 1:1, commentary](https://laparola-pipeline.mpero.net/testo.php?riferimento=Matteo+1:1&versioni[]=Commentario) | "Matteo, di nome Levi, prima della sua conversione…" | same |
+| V13 | [Giovanni 99:1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+99:1) | "Non ci sono versetti che hanno questo riferimento." | same |
+| V14 | [«Giovanni 3:16»](https://laparola-pipeline.mpero.net/testo.php?riferimento=%C2%ABGiovanni+3:16%C2%BB) (reference in quotation marks) | "Non capisco il riferimento «Giovanni 3:16»." | "Non capisco il riferimento �«Giovanni 3:16�»." |
+
+For every V test: no `�` or `Ã` on the page, and the console check says `OK`.
+
+### Through the other pages that use vistesto.php
+
+| ID | Open | Expected | Before |
+|---|---|---|---|
+| V15 | [testom.php](https://laparola-pipeline.mpero.net/testom.php?riferimento=Giosu%C3%A8+1:1-2) | heading "Giosuè 1:1-2", 2 verses | same |
+| V16 | [wiki.php](https://laparola-pipeline.mpero.net/wiki.php?riferimento=Giosu%C3%A8+1:1-2) | 5 headings "Giosuè 1:1-2", one per version | same |
+| V17 | [wikip.php](https://laparola-pipeline.mpero.net/wikip.php?riferimento=Giosu%C3%A8+1:1-2) | heading "Giosuè 1:1-2" | same |
+| V18 | [testop.php](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%C3%A8+1:1-2) | heading "Giosuè 1:1-2" | same |
+| V19 | [inserire_testo.php](https://laparola-pipeline.mpero.net/inserire_testo.php?riferimento=Giosu%C3%A8+1:1-2) | heading "Giosuè 1:1-2" (a fragment, no page layout) | same |
+| V20 | [letoggi.php, 1 January](https://laparola-pipeline.mpero.net/letoggi.php?ogiorno=1&omese=1) | headings "Lettura del giorno", "Genesi 1", "Giobbe 1:1-12", "Isaia 1:1-15", "Matteo 1" | same |
+| V21 | [letoggijs.php](https://laparola-pipeline.mpero.net/letoggijs.php) | today's readings, with headings; no `�` or `Ã` | same |
+| V22 | [js.php, Giosuè 1:1-2](https://laparola-pipeline.mpero.net/js.php?q=%7B%22riferimento%22%3A%22Giosu%C3%A8%201%3A1-2%22%2C%22versione%22%3A%22Nuova%20Riveduta%22%7D) | a JSON string (the browser may show it formatted) containing `<h1>Giosu&egrave; 1:1-2</h1>` | same |
+| V23 | [js.php, «Giovanni 3:16»](https://laparola-pipeline.mpero.net/js.php?q=%7B%22riferimento%22%3A%22%C2%ABGiovanni%203%3A16%C2%BB%22%2C%22versione%22%3A%22Nuova%20Riveduta%22%7D) | a JSON string with "Non capisco il riferimento &laquo;Giovanni 3:16&raquo;." | empty page: `json_encode()` failed on the invalid byte |
+
+`testojsonp.php` (J1–J3 above) also uses vistesto.php.
+
+## Known differences
+
+- A reference with **Latin-1** quotation marks (`%AB…%BB` in the URL, sent only by
+  old Latin-1 pages) now shows `�` in the "Non capisco il riferimento" message;
+  before, it showed « ». References with UTF-8 quotation marks (V14), which is
+  what browsers send today, are fixed instead.
+- V5: the tab title of old Latin-1 links (`Giosu%E8`) still shows `�`. It comes from
+  `testo.php`, which prints the reference as it was received, not from vistesto.php.
+- `vistesto.php` still converts a UTF-8 reference to Latin-1 before parsing it
+  (lines 43-44). It works (V3) and was left as is.

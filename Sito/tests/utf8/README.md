@@ -19,8 +19,16 @@ They live in their own folder because `tests/smoke/generate.py` deletes every
 - The two emails now say `charset=utf-8`: `quotcron.php` (daily reading) and
   `studi/pwspedita.php` (password reminder).
 
-Not converted yet (they need changes by hand): `greco/index.php`, `greco/font.php`,
-`greco/parola.php`, `vistesto.php`, `testojsonp.php`.
+Later, four more files were converted by hand; they are tested in the browser
+(`browser-tests.md`, `browser-tests.js`):
+- `greco/font.php`: only its 3 Latin-1 bytes (the rest was already UTF-8).
+- `testojsonp.php`.
+- `greco/parola.php`: the default word `"aßßa"` (Abba in an old Greek font)
+  became `αββα`, as in the Greek vocabulary.
+- `vistesto.php` (converted as Windows-1252, for the `’` in a commented-out line):
+  its `§`, `«`, `»`, `î` replacements now match the UTF-8 text from the database.
+
+Not converted yet (needs a rewrite of the Greek search): `greco/index.php`.
 
 ## Files
 
@@ -28,6 +36,10 @@ Not converted yet (they need changes by hand): `greco/index.php`, `greco/font.ph
   real UTF-8 (`gesù`, `Giosuè`, `canonicità`, ...) and no double conversion (`Ã`).
 - `unchanged.hurl`: pages where the accented characters were only in PHP comments.
   The page must look the same as before: same title, no `Parse error`, valid UTF-8.
+- `browser-tests.md`: tests to run in the browser for `greco/font.php`,
+  `testojsonp.php`, `greco/parola.php` and `vistesto.php`, one by one.
+- `browser-tests.js`: the same 36 tests, all at once: paste it in the browser
+  console on the site to test; it prints a table of PASS / FAIL.
 
 Every body or xpath check makes Hurl decode the page as UTF-8, so any Latin-1
 byte left in a page fails with `could not decode response body with charset 'UTF-8'`.
