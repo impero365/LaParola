@@ -1,4 +1,4 @@
-﻿<?
+<?
 if (isset($_REQUEST["parola"])) {
   $parola = trim($_REQUEST["parola"]);
   $parola = str_replace("<", "", $parola); // affinché tag HTML non possono essere inseriti nella pagina

@@ -124,7 +124,7 @@ body not matches /<b>Warning<\/b>:/                     # page works: build yell
 GET {{base}}/greco/parola.php
 HTTP 200
 [Asserts]
-xpath "normalize-space(//title)" == "Greek New Testament - aßßa"
+xpath "normalize-space(//title)" == "Greek New Testament - αββα"
 body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
 body not matches /<b>Warning<\/b>:/                     # page works: build yellow
 
