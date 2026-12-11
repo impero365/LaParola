@@ -4,7 +4,7 @@ $sezmag = (int)(isset($_REQUEST["sezmag"])?$_REQUEST["sezmag"]:0);
 $sez1 = (int)(isset($_REQUEST["sez1"])?$_REQUEST["sez1"]:0);
 $sez2 = (int)(isset($_REQUEST["sez2"])?$_REQUEST["sez2"]:0);
 $LNGloss = (isset($_REQUEST["LNGloss"])?$_REQUEST["LNGloss"]:"");
-  $LNGloss = str_replace("<", "", $LNGloss); // affinché tag HTML non possono essere inseriti nella pagina
+  $LNGloss = str_replace("<", "", $LNGloss); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $LNGloss = str_replace(">", "", $LNGloss);
 include("../conn.php");
 ?>

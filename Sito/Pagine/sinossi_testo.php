@@ -11,7 +11,7 @@ if (count($versioni)>1)
   unset($versioni[count($versioni)-1]);
 
 $sin_riferimento = (isset($_REQUEST["sin_riferimento"])?$_REQUEST["sin_riferimento"]:"Lu 1:1");
-$sin_riferimento = str_replace("<", "", $sin_riferimento); // affinché tag HTML non possono essere inseriti nella pagina
+$sin_riferimento = str_replace("<", "", $sin_riferimento); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $sin_riferimento = str_replace(">", "", $sin_riferimento);
 
 echo "<html><body>\n";

@@ -9,7 +9,7 @@ if (isset($_REQUEST["versioni"]))
 $riferimento = "";
 if (isset($_REQUEST["riferimento"]))
   $riferimento = $_REQUEST["riferimento"];
-$riferimento = str_replace("<", "", $riferimento); // affinché tag HTML non possono essere inseriti nella pagina
+$riferimento = str_replace("<", "", $riferimento); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $riferimento = str_replace(">", "", $riferimento);
 $riferimento = str_replace("+", "", $riferimento);
 $riferimento = str_replace("\"", "", $riferimento);

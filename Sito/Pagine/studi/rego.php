@@ -13,7 +13,7 @@ if (isset($_COOKIE["cid"]))
 $cnome="";
 if (isset($_REQUEST["cnome"]))
   $cnome=$_REQUEST["cnome"];
-  $cnome = str_replace("<", "", $cnome); // affinché tag HTML non possono essere inseriti nella pagina
+  $cnome = str_replace("<", "", $cnome); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $cnome = str_replace(">", "", $cnome);
   $cnome = str_replace("\"", "", $cnome);
 

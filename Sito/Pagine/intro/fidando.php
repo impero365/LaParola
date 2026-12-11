@@ -1,6 +1,6 @@
 <?
 $descriz = "Come la Bibbia descrive qualcuno che si fida di Ges&ugrave;";
-$key = "fede,fidarsi,Ges&ugrave;,gesù";
+$key = "fede,fidarsi,Ges&ugrave;,gesÃ¹";
 $titolo = "Fidandomi di Ges&ugrave; sono...";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

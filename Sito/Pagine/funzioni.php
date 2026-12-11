@@ -29,7 +29,7 @@ global $conn;
     }
   }
 
-	// vediamo se c'è un brano con esattamente questo riferimento (utile quando c'è un link al brano da un altro brano),
+	// vediamo se c'Ã¨ un brano con esattamente questo riferimento (utile quando c'Ã¨ un link al brano da un altro brano),
 	// altrimenti scegliamo tutti i brani che contengono il riferimento
   if ($v2>=0) {
 	$sql="SELECT * FROM Brani WHERE (Libro1=$l1 AND Capitolo1=$c1 AND Versetto1=$v1 AND Libro2=$l2 AND Capitolo2=$c2 AND Versetto2=$v2)";

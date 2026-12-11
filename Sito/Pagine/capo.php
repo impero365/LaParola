@@ -12,7 +12,7 @@
 </script>
 <title>La Sacra Bibbia - <?echo $titolo?></title>
 <meta name="description" content="<?echo $descriz?>" />
-<meta name="keywords" content="<?echo $key.",bibbia,la sacra bibbia,sacra bibbia,parola,bibbia italiana,italiano,vangelo,parola di dio,salmo,bibbia di gerusalemme,gesù,ges&ugrave;cristo,ges&ugrave; cristo,cristo ges&ugrave;,cristianesimo,spiritualit&agrave;,programma,dio,software,gratis,free,freeware,download,italia,italiana,cattolico,evangelico,cristiano,computer,Internet,bible,italy,italian bible,italian,christianity"?>" />
+<meta name="keywords" content="<?echo $key.",bibbia,la sacra bibbia,sacra bibbia,parola,bibbia italiana,italiano,vangelo,parola di dio,salmo,bibbia di gerusalemme,gesÃ¹,ges&ugrave;cristo,ges&ugrave; cristo,cristo ges&ugrave;,cristianesimo,spiritualit&agrave;,programma,dio,software,gratis,free,freeware,download,italia,italiana,cattolico,evangelico,cristiano,computer,Internet,bible,italy,italian bible,italian,christianity"?>" />
 <!-- La Sacra Bibbia - <?echo $titolo?>-->
 <meta http-equiv="pics-label" content='(pics-1.1 "https://www.icra.org/ratingsv02.html" l gen true for "https://www.laparola.net/" r (cz 1 lz 1 nz 1 oz 1 vz 1) "https://www.rsac.org/ratingsv01.html" l gen true for "https://www.laparola.net/" r (n 0 s 0 v 0 l 0))' />
 <meta name="robots" content="index,follow" />

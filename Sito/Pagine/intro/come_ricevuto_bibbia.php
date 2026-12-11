@@ -1,6 +1,6 @@
 <?
 $descriz = "Come abbiamo ricevuto la Bibbia";
-$key = "macarthur,rivelazione,ispirazione,canonicità,preservazione,trasmissione";
+$key = "macarthur,rivelazione,ispirazione,canonicitÃ ,preservazione,trasmissione";
 $titolo = "Come abbiamo ricevuto la Bibbia";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

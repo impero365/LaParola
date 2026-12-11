@@ -1,6 +1,6 @@
 <?
 $descriz = "10 motivi per credere che la Bibbia sia vera";
-$key = "affidabilità, verità, apologetica";
+$key = "affidabilitÃ , veritÃ , apologetica";
 $titolo = "10 motivi per credere nella Bibbia";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

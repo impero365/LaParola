@@ -1,6 +1,6 @@
 <?
 $descriz = "Che cosa &egrave; successo alla croce, secondo la Bibbia";
-$key = "croce,Ges&ugrave;,gesù,teologia,dottrina";
+$key = "croce,Ges&ugrave;,gesÃ¹,teologia,dottrina";
 $titolo = "Che cosa &egrave; successo alla croce?";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

@@ -87,7 +87,7 @@ $capitoliInLibri = array(0, 50,
 );
 
 $libri = array("",
-    "Genesi", "Esodo", "Levitico", "Numeri", "Deuteronomio", "Giosuè", "Giudici", "Rut",
+    "Genesi", "Esodo", "Levitico", "Numeri", "Deuteronomio", "GiosuÃ¨", "Giudici", "Rut",
     "1Samuele", "2Samuele", "1Re", "2Re", "1Cronache", "2Cronache", "Esdra", "Neemia",
     "Tobia","Giuditta",
     "Ester",

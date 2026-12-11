@@ -1,6 +1,6 @@
 <?
 //$libro = (isset($_REQUEST["libro"])?$_REQUEST["libro"]:"Genesi");
-//if ($libro=="Giosue") $libro="Giosuè";
+//if ($libro=="Giosue") $libro="GiosuÃ¨";
 $n = (int)(isset($_REQUEST["n"])?$_REQUEST["n"]:1);
 
 include("../conn.php");
@@ -11,8 +11,8 @@ if ($ris=mysqli_query ($conn, "$sql")) {
   while ($row=mysqli_fetch_array ($ris))
     $libro = $row["Nome"];
 }
-if ($n==6) $libro = "Giosuè";
-$libroHTML = htmlentities($libro, 0, "ISO-8859-1"); // per Giosuè
+if ($n==6) $libro = "GiosuÃ¨";
+$libroHTML = htmlentities($libro, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8"); // per GiosuÃ¨
 
 $descriz = "I capitoli del libro di $libroHTML nella Bibbia, con il testo nelle versioni C.E.I. (1976) e Nuova Riveduta, e un elenco di altre risorse per studiarli";
 $key = $libroHTML;

@@ -1,6 +1,6 @@
 <?
 $descriz = "Alcuni titoli di Ges&ugrave; nella Bibbia";
-$key = "gesù,ges&ugrave;,teologia,dottrina";
+$key = "gesÃ¹,ges&ugrave;,teologia,dottrina";
 $titolo = "Alcuni titoli di Ges&ugrave;";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

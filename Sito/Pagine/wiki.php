@@ -12,7 +12,7 @@ $versioni[] = "Riveduta 2020";
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <?
 $riferimento = (isset($_REQUEST["riferimento"])?$_REQUEST["riferimento"]:"Genesi 1:1");
-$riferimento = str_replace("<", "", $riferimento); // affinché tag HTML non possono essere inseriti nella pagina
+$riferimento = str_replace("<", "", $riferimento); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $riferimento = str_replace(">", "", $riferimento);
 $riferimento = str_replace("\"", "", $riferimento);
 $riferimento = str_replace("+", "", $riferimento);

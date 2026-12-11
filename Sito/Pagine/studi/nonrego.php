@@ -8,7 +8,7 @@ if (isset($_REQUEST["cnome"]))
   $cnome=$_REQUEST["cnome"];
 else
   $cnome="";
-  $cnome = str_replace("<", "", $cnome); // affinché tag HTML non possono essere inseriti nella pagina
+  $cnome = str_replace("<", "", $cnome); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $cnome = str_replace(">", "", $cnome);
 
 setcookie("cid", "");

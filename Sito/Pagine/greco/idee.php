@@ -1,9 +1,9 @@
 <?
 $fontuni = (isset($_REQUEST["greco_fontuni"])?$_REQUEST["greco_fontuni"]:"");
-  $fontuni = str_replace("<", "", $fontuni); // affinché tag HTML non possono essere inseriti nella pagina
+  $fontuni = str_replace("<", "", $fontuni); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $fontuni = str_replace(">", "", $fontuni);
 $lin = (isset($_REQUEST["greco_lingua"])?$_REQUEST["greco_lingua"]:"");
-  $lin = str_replace("<", "", $lin); // affinché tag HTML non possono essere inseriti nella pagina
+  $lin = str_replace("<", "", $lin); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $lin = str_replace(">", "", $lin);
 if ($lin=="")
    if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) $lin=substr($_SERVER['HTTP_ACCEPT_LANGUAGE'],0,2);
@@ -64,7 +64,7 @@ Info sulle versioni
 concetti/sinonomi/Louw
 a ogni versetto mostra significati (e attributi)
 Sign. in ordine alfabetico (e sinonomi)
-sign. in ordine logico (cioè di Louw)
+sign. in ordine logico (cioÃ¨ di Louw)
 
 id_p id_v parola_no parola punt id_rad gram LN#
 id_ln ln# sign_ing sign_it (attr_tipo attr_ln#)  [parte in () diverse volte x ogni parola; interpretazioni diverse? testi diversi?]

@@ -1,6 +1,6 @@
 <?
 $descriz = "Guida allo studio della Bibbia: Eventi importanti nella vita di Cristo";
-$key = "cristo,gesù cristo,gesù,vita,eventi,cronologia,studio,studio biblico,guida,McGarvey";
+$key = "cristo,gesÃ¹ cristo,gesÃ¹,vita,eventi,cronologia,studio,studio biblico,guida,McGarvey";
 $titolo = "Guida allo studio della Bibbia Appendice 5. Eventi importanti nella vita di Cristo";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

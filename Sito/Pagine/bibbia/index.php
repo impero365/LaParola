@@ -16,8 +16,8 @@ if ($ris=mysqli_query ($conn, "$sql")) {
   while ($row=mysqli_fetch_array ($ris)) {
     $n = $row["Numero"];
     $libro = $row["Nome"];
-    if ($n==6) $libro = "Giosuè";
-    $libroHTML = htmlentities($libro, 0, "ISO-8859-1");
+    if ($n==6) $libro = "GiosuÃ¨";
+    $libroHTML = htmlentities($libro, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
     if ($n==72 || $n==71 || $n==70 || $n==64 || $n==38)
       echo "<a href=\"/testo.php?versioni[]=C.E.I.&riferimento=".$libro."\" title=\"".$libro."\">".$libro."</a><br />";
     else {

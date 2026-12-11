@@ -1,7 +1,7 @@
 <?
 if (isset($_REQUEST["nome"])) {
   $nome = $_REQUEST["nome"];
-  $nome = str_replace("<", "", $nome); // affinché tag HTML non possono essere inseriti nella pagina
+  $nome = str_replace("<", "", $nome); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $nome = str_replace(">", "", $nome);
 }
 else

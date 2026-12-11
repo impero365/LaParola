@@ -1,9 +1,9 @@
 <?
 $fontuni = (isset($_REQUEST["greco_fontuni"])?$_REQUEST["greco_fontuni"]:"");
-  $fontuni = str_replace("<", "", $fontuni); // affinché tag HTML non possono essere inseriti nella pagina
+  $fontuni = str_replace("<", "", $fontuni); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $fontuni = str_replace(">", "", $fontuni);
 $lin = (isset($_REQUEST["greco_lingua"])?$_REQUEST["greco_lingua"]:"");
-  $lin = str_replace("<", "", $lin); // affinché tag HTML non possono essere inseriti nella pagina
+  $lin = str_replace("<", "", $lin); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $lin = str_replace(">", "", $lin);
 if ($lin=="")
    if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) $lin=substr($_SERVER['HTTP_ACCEPT_LANGUAGE'],0,2);

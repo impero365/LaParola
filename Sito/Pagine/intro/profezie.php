@@ -1,6 +1,6 @@
 <?
 $descriz = "Profezie che riguardano Ges&ugrave; nella Bibbia";
-$key = "profezia,profezie,Ges&ugrave;,gesù";
+$key = "profezia,profezie,Ges&ugrave;,gesÃ¹";
 $titolo = "Profezie che riguardano Ges&ugrave;";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

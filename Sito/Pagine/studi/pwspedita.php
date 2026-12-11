@@ -9,15 +9,15 @@ require("../capo.php");
 $nome = "";
 if (isset($_REQUEST["nome"]))
   $nome = $_REQUEST["nome"];
-$nome = str_replace("<", "", $nome); // affinché tag HTML non possono essere inseriti nella pagina
+$nome = str_replace("<", "", $nome); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $nome = str_replace(">", "", $nome);
 
 $sql = "SELECT email, password FROM Autori WHERE nome=\"$nome\"";
 $ris = mysqli_query($conn, "$sql");
 if (mysqli_num_rows($ris)==1) {
   $row = mysqli_fetch_array($ris);
-  $testo = "La password di $nome a http://www.laparola.net/studi/ è ".$row["password"].".";
-  mail($row["email"], "Richiesta password", $testo, "From: ", "-finfo@laparola.net");
+  $testo = "La password di $nome a http://www.laparola.net/studi/ Ã¨ ".$row["password"].".";
+  mail($row["email"], "Richiesta password", $testo, "MIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nFrom: ", "-finfo@laparola.net");
 ?>
 <h1>Password spedita</h1>
 <p>La tua password &egrave; stata spedita al tuo indirizzo e-mail. Quando l'avrai ricevuta, potrai usarla per entrare di nuovo come utente registrato.</p>

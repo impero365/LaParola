@@ -21,7 +21,7 @@ $Login="";
 $nome = "";
 if (isset($_REQUEST["nome"])) {
   $nome = $_REQUEST["nome"];
-  $nome = str_replace("<", "", $nome); // affinché tag HTML non possono essere inseriti nella pagina
+  $nome = str_replace("<", "", $nome); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $nome = str_replace(">", "", $nome);
   $nome = str_replace("\"", "", $nome);
 }
@@ -29,7 +29,7 @@ $nome = mysqli_real_escape_string($conn, $nome);
 $password = "";
 if (isset($_REQUEST["password"])) {
   $password = $_REQUEST["password"];
-  $password = str_replace("<", "", $password); // affinché tag HTML non possono essere inseriti nella pagina
+  $password = str_replace("<", "", $password); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $password = str_replace(">", "", $password);
   $password = str_replace("\"", "", $password);
 }
@@ -233,17 +233,17 @@ if ($InsStudi!="") {
   for ($i=1; $i<=10; $i++) {
     $var = "titolo".$i;
     $ti = isset($_REQUEST[$var])?$_REQUEST[$var]:"";
-    $ti = str_replace("<", "", $ti); // affinché tag HTML non possono essere inseriti nella pagina
+    $ti = str_replace("<", "", $ti); // affinchÃ© tag HTML non possono essere inseriti nella pagina
     $ti = str_replace(">", "", $ti);
     $ti = str_replace("\"", "", $ti);
     $var = "brano".$i;
     $bi = isset($_REQUEST[$var])?$_REQUEST[$var]:"";
-    $bi = str_replace("<", "", $bi); // affinché tag HTML non possono essere inseriti nella pagina
+    $bi = str_replace("<", "", $bi); // affinchÃ© tag HTML non possono essere inseriti nella pagina
     $bi = str_replace(">", "", $bi);
     $bi = str_replace("\"", "", $bi);
     $var = "indirizzo".$i;
     $ii = isset($_REQUEST[$var])?$_REQUEST[$var]:"";
-    $ii = str_replace("<", "", $ii); // affinché tag HTML non possono essere inseriti nella pagina
+    $ii = str_replace("<", "", $ii); // affinchÃ© tag HTML non possono essere inseriti nella pagina
     $ii = str_replace(">", "", $ii);
     $ii = str_replace("\"", "", $ii);
     if ($ti!="" && $bi!="" && $ii!="") {
@@ -272,25 +272,25 @@ if ($InsStudi!="") {
 $InsStudio = "";
 if (isset($_REQUEST["InsStudio"]))
   $InsStudio = $_REQUEST["InsStudio"];
-  $InsStudio = str_replace("<", "", $InsStudio); // affinché tag HTML non possono essere inseriti nella pagina
+  $InsStudio = str_replace("<", "", $InsStudio); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $InsStudio = str_replace(">", "", $InsStudio);
   $InsStudio = str_replace("\"", "", $InsStudio);
 if ($InsStudio!="") {
   $s = isset($_REQUEST["s"])?(int)$_REQUEST["s"]:0;
   $titolo = isset($_REQUEST["titolo"])?$_REQUEST["titolo"]:"";
-  $titolo = str_replace("<", "", $titolo); // affinché tag HTML non possono essere inseriti nella pagina
+  $titolo = str_replace("<", "", $titolo); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $titolo = str_replace(">", "", $titolo);
   $titolo = str_replace("\"", "", $titolo);
   $brano = isset($_REQUEST["brano"])?$_REQUEST["brano"]:"";
-  $brano = str_replace("<", "", $brano); // affinché tag HTML non possono essere inseriti nella pagina
+  $brano = str_replace("<", "", $brano); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $brano = str_replace(">", "", $brano);
   $brano = str_replace("\"", "", $brano);
   $testo = isset($_REQUEST["testo"])?$_REQUEST["testo"]:"";
-  $testo = str_replace("<", "", $testo); // affinché tag HTML non possono essere inseriti nella pagina
+  $testo = str_replace("<", "", $testo); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $testo = str_replace(">", "", $testo);
   $testo = str_replace("\"", "", $testo);
   $indirizzo = isset($_REQUEST["indirizzo"])?$_REQUEST["indirizzo"]:"";
-  $indirizzo = str_replace("<", "", $indirizzo); // affinché tag HTML non possono essere inseriti nella pagina
+  $indirizzo = str_replace("<", "", $indirizzo); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $indirizzo = str_replace(">", "", $indirizzo);
   $indirizzo = str_replace("\"", "", $indirizzo);
   $rif = "x";

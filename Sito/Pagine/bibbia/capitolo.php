@@ -11,8 +11,8 @@ if ($ris=mysqli_query ($conn, "$sql")) {
   while ($row=mysqli_fetch_array ($ris))
     $libronome = $row["Nome"];
 }
-if ($libro==6) $libronome = "Giosuè";
-$libroHTML = htmlentities($libronome, 0, "ISO-8859-1"); // per Giosuè
+if ($libro==6) $libronome = "GiosuÃ¨";
+$libroHTML = htmlentities($libronome, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8"); // per GiosuÃ¨
 
 $descriz = "Informazioni su $libroHTML $capitolo nella Bibbia";
 $key = $libroHTML;

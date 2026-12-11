@@ -1,7 +1,7 @@
 <?
 header("Content-type: text/html; charset=utf-8");
 $bConfMss = (isset($_REQUEST["ConfMss"])?$_REQUEST["ConfMss"]:null);
-$bConfMss = str_replace("<", "", $bConfMss); // affinché tag HTML non possono essere inseriti nella pagina
+$bConfMss = str_replace("<", "", $bConfMss); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $bConfMss = str_replace(">", "", $bConfMss);
 $rif1 = (isset($_REQUEST["rif1"])?$_REQUEST["rif1"]:0);
 $rif1 = str_replace("<", "", $rif1);
@@ -30,7 +30,7 @@ $varianti = (isset($_REQUEST["varianti"])?$_REQUEST["varianti"]:null);
 $varianti = str_replace("<", "", $varianti);
 $varianti = str_replace(">", "", $varianti);
 $fontuni = (isset($_REQUEST["fontuni"])?$_REQUEST["fontuni"]:"");
-  $fontuni = str_replace("<", "", $fontuni); // affinché tag HTML non possono essere inseriti nella pagina
+  $fontuni = str_replace("<", "", $fontuni); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $fontuni = str_replace(">", "", $fontuni);
 if ($fontuni=="")
    $fontuni = (isset($_REQUEST["greco_fontuni"])?$_REQUEST["greco_fontuni"]:"");
@@ -174,7 +174,7 @@ if ($varianti!="s") {
        case 3:
             $sql .= " ORDER BY id_sosvar,Tipo_db,id_sosmss";
             break;
-       default: // predefinito è tipo 1 cioè per tipo di manoscritto
+       default: // predefinito Ã¨ tipo 1 cioÃ¨ per tipo di manoscritto
             $sql .= " ORDER BY id_sosvar";
        }
        $iVarInVers = -1;

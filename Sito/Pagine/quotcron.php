@@ -31,7 +31,7 @@ global $conn;
     $messaggio = strip_tags($messaggio);
     $messaggio = str_replace("\n "," ",$messaggio);
     $messaggio = str_replace("\n ","\n",$messaggio);
-    $messaggio = "La lettura per il giorno ".$mandatogiorno."/".$mandatomese.".\nPer non ricevere più questi messaggi, leggi le istruzioni in fondo a questo messaggio.\n".$messaggio;
+    $messaggio = "La lettura per il giorno ".$mandatogiorno."/".$mandatomese.".\nPer non ricevere piÃ¹ questi messaggi, leggi le istruzioni in fondo a questo messaggio.\n".$messaggio;
 
     $messdaspedire = "";
     $lungriga = 0;
@@ -54,7 +54,7 @@ global $conn;
     }
 
     $headers = "From: LaParola.Net <info@laparola.net>";
-    $headers .= "\nContent-Type: text/plain; charset=iso-8859-1";
+    $headers .= "\nContent-Type: text/plain; charset=utf-8";
     $headers .= "\nContent-Transfer-Encoding: 8bit";
 	$headers .= "\nX-Mailer: PHP " . phpversion();
 

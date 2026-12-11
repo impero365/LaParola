@@ -21,7 +21,7 @@ if ($ris=mysqli_query ($conn, "$sql")) {
 //      echo "<a href=\"libro.php?libro=".$libro."&n=".$n."\" title=\"".$libro."\">".$libro."</a><br />";
       echo "<a href=\"libro.php?n=".$n."\" title=\"".$libro."\">".$libro."</a><br />";
 //      $libro2 = $libro;
-//      if ($libro2=="Giosuè") $libro2="Giosue";
+//      if ($libro2=="GiosuÃ¨") $libro2="Giosue";
 //      echo "<a href=\"".$libro2."-".$n.".htm\" title=\"".$libro."\">".$libro."</a><br />";
     }
   }

@@ -14,7 +14,7 @@ $cond = "Studi.id_a=Autori.id_a";
 $autore = "";
 if (isset($_REQUEST["autore"])) {
   $autore = $_REQUEST["autore"];
-  $autore = str_replace("<", "", $autore); // affinché tag HTML non possono essere inseriti nella pagina
+  $autore = str_replace("<", "", $autore); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $autore = str_replace(">", "", $autore);
   $autore = str_replace("\"", "", $autore);
 }
@@ -26,7 +26,7 @@ $rif="x";
 $brano = "";
 if (isset($_REQUEST["brano"])) {
   $brano = $_REQUEST["brano"];
-  $brano = str_replace("<", "", $brano); // affinché tag HTML non possono essere inseriti nella pagina
+  $brano = str_replace("<", "", $brano); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $brano = str_replace(">", "", $brano);
   $brano = str_replace("\"", "", $brano);
 }
@@ -46,7 +46,7 @@ if ($brano!="") {
 $data = "";
 if (isset($_REQUEST["data"])) {
   $data = $_REQUEST["data"];
-  $data = str_replace("<", "", $data); // affinché tag HTML non possono essere inseriti nella pagina
+  $data = str_replace("<", "", $data); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $data = str_replace(">", "", $data);
   $data = str_replace("\"", "", $data);
 }
@@ -73,7 +73,7 @@ if (isset($_REQUEST["cid"]))
 $cnome = "";
 if (isset($_REQUEST["cnome"])) {
   $cnome = $_REQUEST["cnome"];
-  $cnome = str_replace("<", "", $cnome); // affinché tag HTML non possono essere inseriti nella pagina
+  $cnome = str_replace("<", "", $cnome); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $cnome = str_replace(">", "", $cnome);
   $cnome = str_replace("\"", "", $cnome);
 }

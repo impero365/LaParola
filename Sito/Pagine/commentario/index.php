@@ -18,7 +18,7 @@ if ($ris=mysqli_query ($conn, "$sql")) {
     $n = $row["Numero"];
     if ($n<=16 || $n==19 || ($n>=22 && $n<=26) || ($n>=29 && $n<=31) || $n>=33) {
       $libro = $row["Nome"];
-      $libroHTML = htmlentities($libro, 0, "ISO-8859-1");      
+      $libroHTML = htmlentities($libro, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");      
       $v = "versioni[]=Commentario";
       if ($n >= 47)
         $v = $v."&versioni[]=CommentarioNT";

@@ -18,7 +18,7 @@ for ($i=0; $i<count($versioni); $i++) {
 <html lang="it"><head>
 <?
 $riferimento = (isset($_REQUEST["riferimento"])?$_REQUEST["riferimento"]:"Genesi 1:1");
-$riferimento = str_replace("<", "", $riferimento); // affinché tag HTML non possono essere inseriti nella pagina
+$riferimento = str_replace("<", "", $riferimento); // affinchÃ© tag HTML non possono essere inseriti nella pagina
 $riferimento = str_replace(">", "", $riferimento);
 $riferimento = str_replace("\"", "", $riferimento);
 $titolo = $riferimento;

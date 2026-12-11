@@ -9,7 +9,7 @@ if ($ris=mysqli_query ($conn, "$sql")) {
   while ($row=mysqli_fetch_array ($ris))
     $libro = $row["Nome"];
 }
-$libroHTML = htmlentities($libro, 0, "ISO-8859-1"); // per Giosuè
+$libroHTML = htmlentities($libro, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8"); // per GiosuÃ¨
 
 $descriz = "Commentario sul ".$libroHTML;
 $key = $libroHTML.",commentario";

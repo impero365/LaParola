@@ -20,7 +20,7 @@ include("conn.php");
             if ($vecchiolibro!=0)
                 echo "</td></tr>\n";
             $vecchiolibro = $row["Numero"];
-            echo "<tr><td>".str_replace("è","&egrave;",$row["Nome"])."</td><td>".$row["Abb"]."</td><td>".$row["AbbR"];
+            echo "<tr><td>".str_replace("Ã¨","&egrave;",$row["Nome"])."</td><td>".$row["Abb"]."</td><td>".$row["AbbR"];
         }
         else
             echo ", ".$row["AbbR"];

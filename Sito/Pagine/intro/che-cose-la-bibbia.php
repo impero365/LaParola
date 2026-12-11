@@ -1,5 +1,5 @@
 <?
-$descriz = "Che cos'è la Bibbia";
+$descriz = "Che cos'Ã¨ la Bibbia";
 $key = "bibbia";
 $titolo = "Che cos'&egrave; la Bibbia";
 $sezione = "Articoli";
@@ -17,7 +17,7 @@ include("../funzioni.php");
 </style>
 <h1>Cosa &egrave; la Bibbia?</h1>
 <p><strong>Che cos'&egrave; la Bibbia?</strong> Una raccolta di libri scritti in un periodo di pi&ugrave; di 1000 mille anni, che raccontano il rapporto di Dio con l'umanit&agrave;, e soprattutto con il suo popolo. &Egrave; ritenuta ispirata da Dio e quindi autorevole dai Cristiani e, in parte, dei Giudei. Viene divisa in due parti: il Vecchio Testamento (che sono le Scritture secondo i Giudei) contiene gli scritti fino al 400 a.C. all'incirca, e poi il Nuovo Testamento (riconosciuto ispirato solo dai Cristiani) che &egrave; stato scritto nel primo secondo d.C., e contiene i 4 Vangeli della vita di Ges&ugrave;, la storia della chiesa fino al 60 d.C. (gli Atti degli Apostoli), e 22 lettere scritte a varie chiese e persone da Paolo, Pietro, Giovanni ed altri.</p>
-<p><div class="foto"><img src="/immagini/bibbia_aperta.jpg" alt="Cosa è la Bibbia?" /></div></p>
+<p><div class="foto"><img src="/immagini/bibbia_aperta.jpg" alt="Cosa Ã¨ la Bibbia?" /></div></p>
 <h2>Riassunto</h2><ul>
 <li><a href="#Contenuto">Contenuto</a></li>
 <li><a href="#Racconto">Racconto</a></li>

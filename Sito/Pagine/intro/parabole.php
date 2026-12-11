@@ -1,6 +1,6 @@
 <?
 $descriz = "Le parabole di Ges&ugrave;";
-$key = "parabola,parabole,Ges&ugrave;,gesù";
+$key = "parabola,parabole,Ges&ugrave;,gesÃ¹";
 $titolo = "Le parabole di Ges&ugrave;";
 $sezione = "Articoli";
 $sezioneurl = "/intro/";

@@ -1,9 +1,9 @@
 <?
 $fontuni = (isset($_REQUEST["greco_fontuni"])?$_REQUEST["greco_fontuni"]:"");
-  $fontuni = str_replace("<", "", $fontuni); // affinché tag HTML non possono essere inseriti nella pagina
+  $fontuni = str_replace("<", "", $fontuni); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $fontuni = str_replace(">", "", $fontuni);
 $lin = (isset($_REQUEST["greco_lingua"])?$_REQUEST["greco_lingua"]:"");
-  $lin = str_replace("<", "", $lin); // affinché tag HTML non possono essere inseriti nella pagina
+  $lin = str_replace("<", "", $lin); // affinchÃ© tag HTML non possono essere inseriti nella pagina
   $lin = str_replace(">", "", $lin);
 if ($lin=="")
    if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) $lin=substr($_SERVER['HTTP_ACCEPT_LANGUAGE'],0,2);
@@ -75,7 +75,7 @@ $sql .= "FROM Mss, MssTipo, MssData WHERE id_mssdata=id_data AND id_msstipo=id_t
 if ($lin!="it")
    $sql .= " ORDER BY Categoria,IF(Categoria=7,Mss_nome_ing,null),id_mss"; // sette sono i Padre, che vanno messo in ordine alfabetico in inglese
 if ($ris=mysqli_query($conn, "$sql")) {
-   $row=mysqli_fetch_array ($ris); // per non visualizzare la prima riga, che è il ms dummy
+   $row=mysqli_fetch_array ($ris); // per non visualizzare la prima riga, che Ã¨ il ms dummy
    while ($row=mysqli_fetch_array ($ris)) {
          if ($row[2]=="p<sup>1</sup>")
             echo '<h3>'.($lin=="it"?"Papiri":"Papyri").'</h3>'.titolo($lin);
