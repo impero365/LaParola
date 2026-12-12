@@ -155,7 +155,7 @@ myElement.innerHTML = s;
     <fieldset>
     <legend><strong>Ricercare nella Bibbia</strong></legend>
         <div>
-        <p style="text-align:left"><label for="frase">Parola o frase da ricercare:</label><br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="text" class="text" name="frase" title="Digita qui una o pi&ugrave; parole" tabindex="6" value="<? echo str_replace("\\\\","&#92;",utf8_encode($frase));?>" /></label></p>
+        <p style="text-align:left"><label for="frase">Parola o frase da ricercare:</label><br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="text" class="text" name="frase" title="Digita qui una o pi&ugrave; parole" tabindex="6" value="<? echo str_replace("\\\\","&#92;",$frase);?>" /></label></p>
         </div>
         <p style="text-align:left"><label for="versione">Versione da ricercare:</label><br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <span id="tabellaRicerca"></span>
@@ -234,7 +234,7 @@ myElement2.innerHTML = s;
 </noscript>
 </p>
         <div>
-        <p style="text-align:left"><label>Brano in cui ricercare:<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input class="text" type="text" name="brano" title="Digita qui un riferimento (facoltativo)" tabindex="8" value="<? echo ($homepage=="s"?$brano:utf8_decode($brano))?>" /></label></p>
+        <p style="text-align:left"><label>Brano in cui ricercare:<br />&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input class="text" type="text" name="brano" title="Digita qui un riferimento (facoltativo)" tabindex="8" value="<? echo $brano?>" /></label></p>
         </div>
         <p style="text-align:center"><a href="/ricerca_avanzata.php" tabindex="9">Ricerca avanzata</a></p>
         <input class="submit tabella" type="submit" name="Submit" value="Ricerca" tabindex="10" />

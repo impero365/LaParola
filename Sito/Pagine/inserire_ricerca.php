@@ -1,7 +1,11 @@
 <?
 $frase = (isset($_REQUEST["frase"])?$_REQUEST["frase"]:"");
+if (!mb_check_encoding($frase, "UTF-8"))   // old Latin-1 link (e.g. Giosu%E8 from berea.js)
+  $frase = mb_convert_encoding($frase, "UTF-8", "ISO-8859-1");
 $versione = (isset($_REQUEST["versione"])?$_REQUEST["versione"]:"");
 $brano = (isset($_REQUEST["brano"])?$_REQUEST["brano"]:"");
+if (!mb_check_encoding($brano, "UTF-8"))   // old Latin-1 link (e.g. Giosu%E8 from berea.js)
+  $brano = mb_convert_encoding($brano, "UTF-8", "ISO-8859-1");
 $nBraniInizio = (isset($_REQUEST["nBraniInizio"])?(int)($_REQUEST["nBraniInizio"]):1);
 $brano = str_replace("<", "", $brano); // affinché tag HTML non possono essere inseriti nella pagina
 $brano = str_replace(">", "", $brano);

@@ -16,6 +16,8 @@ if (count($versioni)>1)
   unset($versioni[count($versioni)-1]);
 
 $riferimento = (isset($_REQUEST["riferimento"])?$_REQUEST["riferimento"]:"Genesi 1:1");
+if (!mb_check_encoding($riferimento, "UTF-8"))   // old Latin-1 link (e.g. Giosu%E8 from berea.js)
+  $riferimento = mb_convert_encoding($riferimento, "UTF-8", "ISO-8859-1");
 $riferimento = str_replace("<", "", $riferimento); // affinché tag HTML non possono essere inseriti nella pagina
 $riferimento = str_replace(">", "", $riferimento);
 

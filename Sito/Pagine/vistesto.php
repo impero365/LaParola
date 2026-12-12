@@ -38,12 +38,8 @@ global $libri_abb;
 global $libri_abbr;
 global $libri_abbr_eng;
 global $formato_rif_trovato;
-global $utf8;
-    $utf8 = (isset($utf8)?$utf8:0);
-    // The parser works in Latin-1. References now always arrive in UTF-8 (tabella_var.php
-    // converts the Latin-1 ones), also with utf8=1, which used to send them in Latin-1.
-    if (mb_detect_encoding($a, 'UTF-8, ISO-8859-1')=='UTF-8')
-        $a = utf8_decode($a);
+// $a is UTF-8 (the pages convert old Latin-1 links when they read them). The parser
+// works on UTF-8: lunghezza_lettera() and lettera_prima() instead of Lettera() on bytes.
 
 $libri_usati = array();
 if ($lin=="en")
@@ -52,16 +48,16 @@ else
 	$libri_usati = $libri_abbr;
 
 $formato_rif_trovato="";
-$RifLungo = strtolower(trim($a));
+$RifLungo = mb_strtolower(trim($a), "UTF-8");
 $RifLungo = str_replace(" ", "", $RifLungo);
 if (strlen($RifLungo)==0)
   return "";
 
 for ($i=strlen($RifLungo)-1; $i>=1; $i--)
-  if ((/*$RifLungo[$i]=="," ||*/ $RifLungo[$i]==".") && (Lettera($RifLungo[$i-1])))
+  if ((/*$RifLungo[$i]=="," ||*/ $RifLungo[$i]==".") && (lettera_prima($RifLungo, $i)))
     $RifLungo = substr($RifLungo,0,$i).substr($RifLungo,$i+1);
 
-while (strlen($RifLungo)>0 && (!Lettera($RifLungo[0]) && $RifLungo[0]<"0" && $RifLungo[0]>"9"))
+while (strlen($RifLungo)>0 && (!lunghezza_lettera($RifLungo, 0) && $RifLungo[0]<"0" && $RifLungo[0]>"9"))
   $RifLungo = substr($RifLungo,1);
 if (strlen($RifLungo)==0)
   return "";
@@ -85,16 +81,17 @@ if ($TipoRif==2 && $posdp==strlen($RifLungo)) { // per casi come File 1,4
 // problema ancora con riferimenti come File 1,4, 2g 3,5, ma sono molto rari
   $LettereStato = 0;
   $TestoIniz = "";
-  for ($i=0; $i<strlen($RifLungo); $i++) {
+  for ($i=0; $i<strlen($RifLungo); $i+=$n) {   // one character at a time
+    $n = lunghezza_carattere($RifLungo, $i);
     switch ($LettereStato) {
     case 0:
-      if (Lettera($RifLungo[$i]) || ($i==0 && $RifLungo[$i]>="1" && $RifLungo[$i]<="3"))
-        $TestoIniz .= $RifLungo[$i];
+      if (lunghezza_lettera($RifLungo, $i) || ($i==0 && $RifLungo[$i]>="1" && $RifLungo[$i]<="3"))
+        $TestoIniz .= substr($RifLungo, $i, $n);
       else
         $LettereStato = 1;
       break;
     case 1:
-      if (Lettera($RifLungo[$i]))
+      if (lunghezza_lettera($RifLungo, $i))
         $LettereStato = 2;
       break;
     }
@@ -134,7 +131,7 @@ if ($TipoRif==2 && strpos($RifLungo,":")==0) {
     $bpos = strpos($RifLungo,";")+1; // controlla Is 7,1-10;12 che viene tradotto in modo diverso
     while ($bpos<strlen($RifLungo) && (($RifLungo[$bpos]>="0" && $RifLungo[$bpos]<="9") || $RifLungo[$bpos]==" "))
       $bpos++;
-    if ($bpos>=strlen($RifLungo) || ($RifLungo[$bpos]!=":" && $RifLungo[$bpos]!="." && (!Lettera($RifLungo[$bpos])) && $RifLungo[$bpos]<="~"))
+    if ($bpos>=strlen($RifLungo) || ($RifLungo[$bpos]!=":" && $RifLungo[$bpos]!="." && (!lunghezza_lettera($RifLungo, $bpos)) && $RifLungo[$bpos]<="~"))
       $RifLungo=substr($RifLungo,0,$bpos).":1-177".substr($RifLungo,$bpos);
     $RifLungo=substr($RifLungo,0,strpos($RifLungo,";")).",".substr($RifLungo,strpos($RifLungo,";")+1);
   }
@@ -161,7 +158,7 @@ do {
   $r = substr($RifLungo,0,$sTemp);
   $RifLungo = trim(substr($RifLungo,$sTemp+1));
   $RiferimentoBrano = converti_versetto($r, 1-$TrattinoVecchio, $TipoRif, $lin);
-  if (strlen($RiferimentoBrano)==0 && strlen($r)>0 && !Lettera($r[0])) {
+  if (strlen($RiferimentoBrano)==0 && strlen($r)>0 && !lunghezza_lettera($r, 0)) {
     if ((strpos($r,":") + strpos($r,".") == 0) && $noverse==0)
       $r = $Capitolo . ":" . $r;
     $r = $sLibro.$r;
@@ -173,7 +170,8 @@ do {
     if (strpos($r,":") + strpos($r,".") == 0) {
       $noverse = 1;
       if ($bTrattino) {
-        if (!Lettera($RifLungo[0]) &&  (strlen($RifLungo)==1 || !Lettera($RifLungo[1])))
+        $n = lunghezza_carattere($RifLungo, 0);   // the second character starts at byte $n
+        if (!lunghezza_lettera($RifLungo, 0) &&  (strlen($RifLungo)==$n || !lunghezza_lettera($RifLungo, $n)))
           $RifLungo = $libri_abb[ord($RiferimentoBrano)] . $RifLungo;
       }
       else {
@@ -221,21 +219,22 @@ else
 	$libri_usati = $libri_abbr;
 
 $i = 0;
-$r2 = strtolower(trim($r));
+$r2 = mb_strtolower(trim($r), "UTF-8");
 
 $b = "";
 if ($r2[0]>="1" && $r2[0]<="3") {
   $b = substr($r2,0,1);
   $r2 = trim(substr($r2,1));
 }
-do
-  $i++;
-while ($i<strlen($r2) && Lettera($r2[$i]));
+// the book name: the first character, then all the letters after it
+$i = lunghezza_carattere($r2, 0);
+while ($i<strlen($r2) && ($n = lunghezza_lettera($r2, $i))>0)
+  $i += $n;
 
 $RifRimanente="";
 $iCapitolo=0;
 $iVersetto=0;
-if ($i==strlen($r2) && Lettera($r2[0]))
+if ($i==strlen($r2) && lunghezza_lettera($r2, 0))
   $b .= $r2;
 else {
   $b .= substr($r2,0,$i);

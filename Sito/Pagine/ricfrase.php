@@ -50,10 +50,7 @@ global $libri_abb;
     }
     echo "<h2>".str_replace("\\\\","&#92;",$frase)."</h2>";
     if ($branospeciale==0) {
-        if ($homepage=="s")
-            echo "<h3>in ".$brano." ($versione)</h3>";
-        else
-            echo "<h3>in ".utf8_decode($brano)." ($versione)</h3>";
+        echo "<h3>in ".$brano." ($versione)</h3>";
     }
     if ($branospeciale==1)
         echo "<h3>nell'Antico Testamento ($versione)</h3>";
@@ -76,14 +73,14 @@ global $libri_abb;
     $frase = str_replace("\\ ", "\\", $frase);
     $frase = str_replace("* ", "*", $frase);
     $frase = str_replace("# ", "#", $frase);
-    $frase = strtolower($frase);
+    $frase = mb_strtolower($frase, "UTF-8");
     for ($i=1; $i<=9; $i++) {
         $frase = str_replace($i." ", $i, $frase);
         $frase = str_replace(" ".$i, $i, $frase);
     }
     if (strlen($frase)==0)
         $errfrase = "L'espressione da ricercare &egrave; vuota.";
-    elseif (!Lettera($frase[0]) && $frase[0]!="/" && $frase[0]!="*" && $frase[0]!="#" && $frase[0]!="\\" && $frase[0]!="(")
+    elseif (!lunghezza_lettera($frase, 0) && $frase[0]!="/" && $frase[0]!="*" && $frase[0]!="#" && $frase[0]!="\\" && $frase[0]!="(")
         $errfrase = "Il primo carattere deve essere una lettera, o uno dei caratteri (,*, #, / o \\.";
     if (strpos($frase, "|~")>0)
         $errfrase = "NON non pu&ograve; seguire O.";
@@ -277,16 +274,14 @@ return $VersParola;
 }
 
 function trova_frase($frase,$versione_id) {
-global $utf8;
-    $utf8 = (isset($utf8)?$utf8:0);
-    if ($utf8==0 && mb_detect_encoding($frase, 'UTF-8, ISO-8859-1')=='UTF-8')
-        $frase = utf8_decode($frase);
+// $frase is UTF-8 and lowercase (see ricfrase()). Words are read one letter at a
+// time with lunghezza_lettera(), so that "perché" is one word.
 
     $versetti = array();
     $errfrase = "";
     if (strlen($frase)==0)
         return $versetti;
-    if (!Lettera($frase[0]) && $frase[0]!="/" && $frase[0]!="*" && $frase[0]!="#" && $frase[0]!="\\" && $frase[0]!="(")
+    if (!lunghezza_lettera($frase, 0) && $frase[0]!="/" && $frase[0]!="*" && $frase[0]!="#" && $frase[0]!="\\" && $frase[0]!="(")
         $errfrase = "Il primo carattere dopo una parentesi deve essere una lettera, o uno dei caratteri (,*, #, / o \\.";
     if ($frase[0]=="(") {
         $i = 1;
@@ -312,8 +307,8 @@ global $utf8;
         if ($frase[0]=="\\")
             $i += 2;
 //        while ($i<strlen($frase) && (Lettera($frase[$i]) || $frase[$i]=="'" || $frase[$i]=="-"))
-        while ($i<strlen($frase) && (Lettera($frase[$i]) || $frase[$i]=="-"))
-            $i++;
+        while ($i<strlen($frase) && (($n = lunghezza_lettera($frase, $i))>0 || $frase[$i]=="-"))
+            $i += max($n, 1);
         if ($i<strlen($frase)) { // per quelli che fanno una ricerca per l'uomo per esempio
             if ($frase[$i]=="'") {
                 $i++;
@@ -325,8 +320,9 @@ global $utf8;
         $frase = substr($frase,$i);
     }
     while (strlen($frase)>0 && strlen($errfrase)==0) {
-        $punteg = $frase[0];
-        $frase = substr($frase,1);
+        $n = lunghezza_carattere($frase, 0);   // the operator: one whole character
+        $punteg = substr($frase,0,$n);
+        $frase = substr($frase,$n);
         $verspar = array();
         if ($frase[0]=="(") {
             $i = 1;
@@ -350,8 +346,8 @@ global $utf8;
                 $i++;
             if ($frase[0]=="\\")
                 $i += 2;
-            while ($i<strlen($frase) && (Lettera($frase[$i]) || $frase[$i]=="-"))
-                $i++;
+            while ($i<strlen($frase) && (($n = lunghezza_lettera($frase, $i))>0 || $frase[$i]=="-"))
+                $i += max($n, 1);
             if ($i<strlen($frase)) { // per quelli che fanno una ricerca per l'uomo per esempio
                 if ($frase[$i]=="'") {
                     $i++;

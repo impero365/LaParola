@@ -6,6 +6,8 @@ if ($formato_rif=="xx")
   $formato_rif = isset($_REQUEST["formato_rif"])?$_REQUEST["formato_rif"]:"auto";
 
 $riferimento = (isset($_REQUEST["riferimento"])?$_REQUEST["riferimento"]:"");
+if (!mb_check_encoding($riferimento, "UTF-8"))   // old Latin-1 link (e.g. Giosu%E8 from berea.js)
+  $riferimento = mb_convert_encoding($riferimento, "UTF-8", "ISO-8859-1");
 if (isset($_REQUEST["versioni"]))
   $versioni = $_REQUEST["versioni"];
 else

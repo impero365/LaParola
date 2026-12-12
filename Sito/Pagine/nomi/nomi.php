@@ -3,6 +3,8 @@ if (isset($_REQUEST["nome"])) {
   $nome = $_REQUEST["nome"];
   $nome = str_replace("<", "", $nome); // affinché tag HTML non possono essere inseriti nella pagina
   $nome = str_replace(">", "", $nome);
+  if (!mb_check_encoding($nome, "UTF-8"))   // old Latin-1 link, e.g. Belzeb%F9
+    $nome = mb_convert_encoding($nome, "UTF-8", "ISO-8859-1");
 }
 else {
   header("Location: http://".$_SERVER['HTTP_HOST']."/nomi/");
@@ -23,7 +25,10 @@ include("../conn.php");
 require("../capo.php");
 
         $problema = 0;
-          $nomeSQL=utf8_decode(urldecode($nome));
+          // The database is UTF-8: query it in UTF-8.
+          $nomeSQL = urldecode($nome);
+          if (!mb_check_encoding($nomeSQL, "UTF-8"))
+            $nomeSQL = mb_convert_encoding($nomeSQL, "UTF-8", "ISO-8859-1");
         if ($iniziale==1) {
           $Tipo = "Radice";
           $sql = "SELECT Radice,Descrizione FROM Radici WHERE (Radice LIKE \"".$nomeSQL."%\") AND NOT (Descrizione = \"\") ORDER BY Radice";
@@ -103,7 +108,6 @@ require("../capo.php");
                                 $nometrovato = $row["Radice"];
                             if ($Tipo=="Parola")
                                 $nometrovato = $row["Parola"];
-                            $nometrovato = utf8_encode($nometrovato);
                             echo "<a href=\"/nomi/nomi.php?nome=".urlencode($nometrovato)."\">".$nometrovato."</a><br />";
                         }
                 }

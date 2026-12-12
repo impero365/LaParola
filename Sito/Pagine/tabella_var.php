@@ -15,34 +15,27 @@ $homepage = sanitizeVariabile($homepage);
 
 $brano = (isset($_REQUEST["brano"])?$_REQUEST["brano"]:"");
 $brano = sanitizeVariabile($brano);
-if ($brano!="")  {
-  if ($homepage=="s")
-	$parametri .= "&brano=".urlencode(utf8_encode($brano));
-  else
+if (!mb_check_encoding($brano, "UTF-8"))   // Latin-1: home pages (homepage=s), old links
+  $brano = mb_convert_encoding($brano, "UTF-8", "ISO-8859-1");
+if ($brano!="")
 	$parametri .= "&brano=".urlencode($brano);
-}
 
 $frase = (isset($_REQUEST["frase"])?$_REQUEST["frase"]:"");
 $frase = str_replace("\\\"", "&quot;", $frase);
 $frase = sanitizeVariabile($frase);
 $frase = str_replace("\'", "' ", $frase);
 $frase = str_replace("  ", " ", $frase);
-if ($frase!="") {
-  if ($homepage=="s")
-	$parametri .= "&frase=".urlencode(str_replace("\\\\","\\",utf8_encode($frase)));
-  else
+if (!mb_check_encoding($frase, "UTF-8"))   // Latin-1: home pages (homepage=s), old links
+  $frase = mb_convert_encoding($frase, "UTF-8", "ISO-8859-1");
+if ($frase!="")
 	$parametri .= "&frase=".urlencode(str_replace("\\\\","\\",$frase));
-}
-if ($utf8==1 || $homepage!="s")
-//if ($utf8==1)
-  $frase = utf8_decode($frase);
 
 $riferimento_predefinito = "Genesi 1:1";
 $riferimento = (isset($_REQUEST["riferimento"])?$_REQUEST["riferimento"]:"");
 $riferimento = sanitizeVariabile($riferimento);
-// From here on $riferimento is UTF-8, like the rest of the site. Latin-1 references
-// still arrive from the Latin-1 home pages (homepage=s) and from old copies of
-// berea.js, which use escape(): "Giosu%E8" instead of "Giosu%C3%A8".
+// $brano, $frase and $riferimento are UTF-8 from here on, like the rest of the site.
+// Latin-1 still arrives from the Latin-1 home pages (homepage=s), from old copies of
+// berea.js, which use escape() ("Giosu%E8" instead of "Giosu%C3%A8"), and from old links.
 if (!mb_check_encoding($riferimento, "UTF-8"))
   $riferimento = mb_convert_encoding($riferimento, "UTF-8", "ISO-8859-1");
 if ($riferimento=="")

@@ -64,6 +64,34 @@ function Lettera($c) {
   return (($c>="a" && $c<="z") || ord($c)>191);
 }
 
+// UTF-8 versions of Lettera(), for the reference parser (vistesto.php) and the
+// search phrase parser (ricfrase.php), which work on UTF-8 text. A letter is a-z or
+// a non-ASCII letter (à, è, É, ...), as Lettera() was for Latin-1; A-Z are not
+// letters, as in Lettera() (the parsers lowercase the text first).
+
+// Length in bytes of the character at byte $i of $s (0 at the end of $s).
+function lunghezza_carattere($s, $i=0) {
+  if ($i >= strlen($s)) return 0;
+  if (ord($s[$i]) < 128) return 1;
+  return preg_match('/\G./su', $s, $m, 0, $i) ? strlen($m[0]) : 1;
+}
+
+// Length in bytes of the letter at byte $i of $s, or 0 if there is no letter there.
+function lunghezza_lettera($s, $i=0) {
+  if ($i >= strlen($s)) return 0;
+  $c = $s[$i];
+  if (ord($c) < 128) return ($c>="a" && $c<="z") ? 1 : 0;
+  return preg_match('/\G\p{L}/u', $s, $m, 0, $i) ? strlen($m[0]) : 0;
+}
+
+// Is the character that ends just before byte $i of $s a letter?
+function lettera_prima($s, $i) {
+  if ($i <= 0) return false;
+  $c = $s[$i-1];
+  if (ord($c) < 128) return ($c>="a" && $c<="z");
+  return preg_match('/\p{L}$/u', substr($s, 0, $i)) == 1;
+}
+
 function mysqli_result_lpn($res, $row, $field=0) {
     $res->data_seek($row);
     $datarow = $res->fetch_array();

@@ -30,13 +30,13 @@ else
 
 $descriz = $frase.", i versetti della Bibbia che contengono questa parola o frase";
 $key = $frase.",ricerca,parola,frase,bibbia,parola,italiana";
-$titolo = str_replace("\\\\","&#92;",utf8_encode($frase));
+$titolo = str_replace("\\\\","&#92;",$frase);
 $sezione = "Testo della Bibbia";
 require("capo.php");
 require("ricfrase.php");
 
 //if ($homepage=="s")
-    ricfrase(utf8_encode($frase),$versione,utf8_encode($brano),$nBraniInizio,$nBraniFine,$formato_rif,1,"n",$homepage);
+    ricfrase($frase,$versione,$brano,$nBraniInizio,$nBraniFine,$formato_rif,1,"n",$homepage);
 //else
 //    ricfrase($frase,$versione,$brano,$nBraniInizio,$nBraniFine,$formato_rif,1,"n",$homepage);
 
@@ -104,8 +104,6 @@ mysqli_query($conn, "$sql");
 ?>
 <hr />
 <?
-//if ($homepage=="s")
-    $brano = utf8_encode($brano);
 require("tabella.php");
 if ($parametri!="") {
 	$url = "https://www.laparola.net/ricerca.php?".substr($parametri,1);

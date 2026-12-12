@@ -1,7 +1,11 @@
 <?
 $versione = (isset($_REQUEST["versione"])?$_REQUEST["versione"]:"Nuova Riveduta");
 $brano = (isset($_REQUEST["brano"])?$_REQUEST["brano"]:"");
+if (!mb_check_encoding($brano, "UTF-8"))   // old Latin-1 link (e.g. Giosu%E8 from berea.js)
+  $brano = mb_convert_encoding($brano, "UTF-8", "ISO-8859-1");
 $frase = (isset($_REQUEST["frase"])?$_REQUEST["frase"]:"");
+if (!mb_check_encoding($frase, "UTF-8"))   // old Latin-1 link (e.g. Giosu%E8 from berea.js)
+  $frase = mb_convert_encoding($frase, "UTF-8", "ISO-8859-1");
 $formato_rif = (isset($_POST["formato_rif"])?$_POST["formato_rif"]:"xx");
 if ($formato_rif=="xx") $formato_rif = isset($_REQUEST["formato_rif"])?$_REQUEST["formato_rif"]:"auto";
 $nBraniInizio = (isset($_REQUEST["nBraniInizio"])?(int)($_REQUEST["nBraniInizio"]):1);
@@ -28,7 +32,7 @@ $titolo = str_replace("\\\\","&#92;",$frase);
 $sezione = "Testo della Bibbia";
 ?>
 <title>La Sacra Bibbia - <?echo $titolo?></title>
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body>
