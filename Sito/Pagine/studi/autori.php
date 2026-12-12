@@ -21,12 +21,12 @@ require("../capo.php");
     echo "<h1>Autori</h1>";
     echo "<table style=\"table-layout:fixed;width:100%;\"><tr><th>Nome</th><th>E-mail</th><th>Sito</th><th width=\"10%\"><div style=\"text-align:right\">Studi</div></th></tr>";
     while ($row=mysqli_fetch_array ($ris)) {
-      echo "<tr><td><div style=\"overflow-wrap:break-word\"><a href=\"autori.php?nome=".urlencode($row["nome"])."\">".utf8_encode($row["nome"])."</a></div></td>";
+      echo "<tr><td><div style=\"overflow-wrap:break-word\"><a href=\"autori.php?nome=".urlencode($row["nome"])."\">".$row["nome"]."</a></div></td>";
       if ($row["emailpubblico"]=="S")
         echo "<td><div style=\"overflow-wrap:break-word\"><a href=\"mailto:".$row["email"]."\">".$row["email"]."</a></div></td>";
       else
         echo "<td></td>";
-      $sito2 = utf8_encode($row["sito"]);
+      $sito2 = $row["sito"];
       if (substr($sito2,0,4)!="http" && $sito2!="")
         $sito2 = "http://".$sito2;
       echo "<td><div style=\"overflow-wrap:break-word\"><a href=\"".$sito2."\">".$sito2."</a></div></td>";
@@ -50,15 +50,15 @@ require("../capo.php");
     }
     else {
       $row=mysqli_fetch_array($ris);
-      echo "<h1>".utf8_encode($row["nome"])."</h1>";
+      echo "<h1>".$row["nome"]."</h1>";
       if ($row["emailpubblico"]=="S")
         echo "<p>E-mail: <a href=\"mailto:".$row["email"]."\">".$row["email"]."</a></p>";
-      $sito2 = utf8_encode($row["sito"]);
+      $sito2 = $row["sito"];
       if (substr($sito2,0,4)!="http" && $sito2!="")
         $sito2 = "http://".$sito2;
       if ($sito2!="")
         echo "<p>Sito: <a href=\"".$sito2."\">".$sito2."</a></p>";
-      echo "<p>".utf8_encode(nl2br($row["descrizione"]))."</p>";
+      echo "<p>".nl2br($row["descrizione"])."</p>";
       echo "<p><a href=\"studi.php?autore=".urlencode($row["nome"])."\">Studi pubblicati su questo sito</a></p>";
     }
   }

@@ -523,7 +523,7 @@ if ($ris=mysqli_query($conn, "$sql")) {
 			        if (substr($riga, 0, 3)=="<i>") { // titolo normale
       			    $riga = str_replace("<i>", "", $riga);
 			          $riga = str_replace("</i>", "", $riga);
-			          $brano .= "        <section name=\"".utf8_encode(html_entity_decode($riga))."\">\n";
+			          $brano .= "        <section name=\"".html_entity_decode($riga)."\">\n";
 			          ++$numero_sezioni;
 			        }
 			        else { // elenco di riferimenti
@@ -550,7 +550,7 @@ if ($ris=mysqli_query($conn, "$sql")) {
 			  }
 			  $primo_versetto = 0;
 			}
-      $brano .= "          <verse id=\"$rif_versetto\">".utf8_encode(html_entity_decode($testo_versetto))."</verse>\n";
+      $brano .= "          <verse id=\"$rif_versetto\">".html_entity_decode($testo_versetto)."</verse>\n";
     }
 
     $PrimaRiga = 0;

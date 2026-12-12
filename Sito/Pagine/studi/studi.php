@@ -168,7 +168,7 @@ if ($ris = mysqli_query($conn, "$sql")) {
     }
     if ($row["testo"]!="") {
       echo "<hr />";
-      echo "<p>".str_replace("&amp;", "&", utf8_encode(nl2br($row["testo"])))."</p>";
+      echo "<p>".str_replace("&amp;", "&", nl2br($row["testo"]))."</p>";
     }
     echo "<!-- RESULT ITEM END -->";
     echo "<!-- RESULT LIST END -->";
@@ -186,9 +186,9 @@ if ($ris = mysqli_query($conn, "$sql")) {
     echo "<table style=\"table-layout:fixed;width:100%;\"><tr><th>Titolo</th><th>Brano</th><th>Autore</th><th>Data</th><th width=\"10%\"><div style=\"text-align:right\">Voto</div></th></tr>";
     while ($row=mysqli_fetch_array ($ris)) {
       echo "<!-- RESULT ITEM START -->";
-      echo "<tr><td><div style=\"overflow-wrap:break-word\"><a href=\"studi.php?s=".$row["id_s"]."\">".utf8_encode($row["titolo"])."</a></div></td>";
+      echo "<tr><td><div style=\"overflow-wrap:break-word\"><a href=\"studi.php?s=".$row["id_s"]."\">".$row["titolo"]."</a></div></td>";
       echo "<td>".converti_rif3($row["libro1"],$row["capitolo1"],$row["versetto1"],$row["libro2"],$row["capitolo2"],$row["versetto2"])."</td>";
-      echo "<td><div style=\"overflow-wrap:break-word\"><a href=\"autori.php?nome=".urlencode($row["nome"])."\">".utf8_encode($row["nome"])."</a></div></td>";
+      echo "<td><div style=\"overflow-wrap:break-word\"><a href=\"autori.php?nome=".urlencode($row["nome"])."\">".$row["nome"]."</a></div></td>";
       echo "<td><div style=\"overflow-wrap:break-word\">".formatta_data($row["data"])."</div></td>";
       $v = voti($row["id_s"], $conn);
       $pos = strpos($v,"|");
