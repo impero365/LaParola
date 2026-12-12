@@ -4,7 +4,8 @@ For the four files converted by hand from Latin-1 to UTF-8: `greco/font.php`,
 `testojsonp.php`, `greco/parola.php` and `vistesto.php` (which shows the Bible
 text on `testo.php` and on the other pages listed below), for the Berea script
 (`berea.js`) and for the reference of `testo.php` and `testop.php`
-(`tabella_var.php`), which now accepts Latin-1 references.
+(`tabella_var.php`), which now accepts Latin-1 references, and for the search,
+the reference parser and the dictionary of names, which now work in UTF-8.
 
 Run them after the commit is deployed. The links point to the pipeline site;
 for another copy of the site, change the address.
@@ -16,7 +17,7 @@ for another copy of the site, change the address.
 3. Paste the whole content of `browser-tests.js` and press Enter
    (Firefox may ask you to type `allow pasting` first).
 
-It runs the 63 tests below and prints a table with PASS, FAIL or NEEDS DATA
+It runs the 152 tests below and prints a table with PASS, FAIL or NEEDS DATA
 (the test needs database tables that are not imported on that site), then a
 summary line. The tests below have the same IDs, to check a single one by hand.
 
@@ -27,6 +28,13 @@ all should pass except P5 until the Greek tables are imported.
 The Berea and reference tests (B, R) were added with the fix for Latin-1
 references. Before that fix is deployed, 18 of them fail: B3, B5–B8, R1–R4, R7–R10,
 R13–R16, R19. The other R tests check cases that must not change.
+
+The search, parser and names tests (S, Q, U, N) were added with the UTF-8 parsers.
+On the code before them, 33 fail: S14–S21, S23, N1, N2, N5, Q1–Q4, Q6, Q8, Q10–Q18,
+Q20, Q21, U6, U8, U10, U13. The others check cases that must not change.
+
+The H tests were added when the pages that declared `iso-8859-1` moved to UTF-8.
+On the code before, all fail except H7 and H9.
 
 ## Checking one page by hand
 
@@ -209,11 +217,170 @@ continuo") and the "Non capisco" message, and that the page is valid UTF-8.
 | R18 | [testop.php, no reference](https://laparola-pipeline.mpero.net/testop.php) | title "Genesi 1:1" | same |
 | R19 | [old link with utf8=1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1&utf8=1), then its "Indirizzo di questa pagina" | the link opens "Giosuè 1" with the right title | the link page shows "Giosu? 1" |
 
+## Search (ricerca.php, ricercap.php, ricercam.php, inserire_ricerca.php -> ricfrase.php)
+
+The word index (`Parole`, `Radici`) is UTF-8. The search used to turn the phrase
+into Latin-1 and query the index with it, so no word with an accent was found:
+"perché" gave "Questa espressione non appare". Now the phrase stays UTF-8 from the
+request to the database:
+- `tabella_var.php` (for `ricerca.php` and `ricercap.php`), `ricercam.php` and
+  `inserire_ricerca.php` convert a Latin-1 phrase or passage (home pages with
+  `homepage=s`, old links) to UTF-8 when they read it; `homepage` and `utf8` no
+  longer change the encoding;
+- the phrase parser (`trova_frase()` in `ricfrase.php`) reads UTF-8: a word is a
+  run of letters, read whole with `lunghezza_lettera()` (`funzioni.php`), and it
+  lowercases with `mb_strtolower()`, so "PERCHÉ" works too;
+- the title, description, headings and boxes of the page print the phrase and
+  passage as UTF-8.
+
+The database ignores accents and case, like the live site: "perche" also finds
+"perché", "è" finds the same verses as "e". The expected counts for accented
+words are those of www.laparola.net.
+
+### Number of verses found (S)
+
+| ID | Open | Expected |
+|---|---|---|
+| S1 | [amore (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=amore) | 223 verses; first: Genesi 12:16, Genesi 18:24, Genesi 18:29 |
+| S2 | [Gerico in Gs (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=Gerico&brano=Gs) | 26 verses; first: Giosuè 2:1, Giosuè 2:2, Giosuè 2:3 |
+| S3 | [*amor, words starting with (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=*amor) | 328 verses; first: Genesi 10:16, Genesi 12:13, Genesi 12:16 |
+| S4 | [#mor, words containing (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=%23mor) | 2032 verses; first: Genesi 2:17, Genesi 3:3, Genesi 3:4 |
+| S5 | [/amare, root (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=/amare) | 577 verses; first: Genesi 12:13, Genesi 12:16, Genesi 18:24 |
+| S6 | [\amato, root of a word (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=%5Camato) | 577 verses; first: Genesi 12:13, Genesi 12:16, Genesi 18:24 |
+| S7 | [amore\|pace (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=amore%7Cpace) | 493 verses; first: Genesi 12:16, Genesi 15:15, Genesi 18:24 |
+| S8 | [amore pace (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=amore+pace) | 10 verses; first: Salmi 122:8, Isaia 38:17, Isaia 54:10 |
+| S9 | [amore ~odio (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=amore~odio) | 218 verses; first: Genesi 12:16, Genesi 18:24, Genesi 18:29 |
+| S10 | [(amore\|pace) dio (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=(amore%7Cpace)+dio) | 100 verses; first: Genesi 26:24, Genesi 43:23, Genesi 44:17 |
+| S11 | [perche, no accent (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=perche) | 3307 verses; first: Genesi 2:3, Genesi 2:5, Genesi 2:15 |
+| S12 | [e (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=e) | 21346 verses; first: Genesi 1:1, Genesi 1:2, Genesi 1:3 |
+| S13 | [*perch (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=*perch) | 3307 verses; first: Genesi 2:3, Genesi 2:5, Genesi 2:15 |
+| S14 | [perché (UTF-8)](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%C3%A9) | 3307 verses; first: Genesi 2:3, Genesi 2:5, Genesi 2:15 |
+| S15 | [perché from the home page (Latin-1)](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%E9&homepage=s) | 3307 verses; first: Genesi 2:3, Genesi 2:5, Genesi 2:15 |
+| S16 | [perché with utf8=1](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%C3%A9&utf8=1) | 3307 verses; first: Genesi 2:3, Genesi 2:5, Genesi 2:15 |
+| S17 | [più](https://laparola-pipeline.mpero.net/ricerca.php?frase=pi%C3%B9) | 1350 verses; first: Genesi 3:1, Genesi 4:12 |
+| S18 | [Mosè](https://laparola-pipeline.mpero.net/ricerca.php?frase=Mos%C3%A8) | 806 verses; first: Esodo 2:10, Esodo 2:11 |
+| S19 | [è (same as e: accents ignored)](https://laparola-pipeline.mpero.net/ricerca.php?frase=%C3%A8) | 21346 verses; first: Genesi 1:1, Genesi 1:2, Genesi 1:3 |
+| S20 | [Mosè Aaronne](https://laparola-pipeline.mpero.net/ricerca.php?frase=Mos%C3%A8+Aaronne) | 148 verses; first: Esodo 4:14, Esodo 4:27 |
+| S21 | [Gerico\|Mosè in Gs](https://laparola-pipeline.mpero.net/ricerca.php?frase=Gerico%7CMos%C3%A8&brano=Gs) | 77 verses; first: Giosuè 1:1, Giosuè 1:2 |
+| S22 | [ricercap: amore (unchanged)](https://laparola-pipeline.mpero.net/ricercap.php?frase=amore) | 223 verses; first: Genesi 12:16, Genesi 18:24, Genesi 18:29 |
+| S23 | [ricercap: perché](https://laparola-pipeline.mpero.net/ricercap.php?frase=perch%C3%A9) | 3307 verses; first: Genesi 2:3, Genesi 2:5, Genesi 2:15 |
+
+### Page text (Q)
+
+Each test also checks that the page is valid UTF-8 with no `�` or `Ã`.
+
+| ID | Open | Expected |
+|---|---|---|
+| Q1 | [perché](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%C3%A9) | h2: "perché", count: 3307, title: "La Sacra Bibbia - perché", descr: "perché", boxes: ["perché", ""] |
+| Q2 | [perché from the home page (Latin-1)](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%E9&homepage=s) | h2: "perché", count: 3307, title: "La Sacra Bibbia - perché", descr: "perché", boxes: ["perché", ""] |
+| Q3 | [perché, old Latin-1 link](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%E9) | h2: "perché", count: 3307, title: "La Sacra Bibbia - perché", descr: "perché", boxes: ["perché", ""] |
+| Q4 | [PERCHÉ (capitals)](https://laparola-pipeline.mpero.net/ricerca.php?frase=PERCH%C3%89) | h2: "PERCHÉ", count: 3307 |
+| Q5 | [Gerico in Giosuè](https://laparola-pipeline.mpero.net/ricerca.php?frase=Gerico&brano=Giosu%C3%A8) | h2: "Gerico", h3: "in Giosuè (Nuova Riveduta)", boxes: ["Gerico", "Giosuè"], count: 26 |
+| Q6 | [Gerico in Giosuè (Latin-1, old link)](https://laparola-pipeline.mpero.net/ricerca.php?frase=Gerico&brano=Giosu%E8) | h2: "Gerico", h3: "in Giosuè (Nuova Riveduta)", boxes: ["Gerico", "Giosuè"], count: 26 |
+| Q7 | [Gerico in Giosuè (Latin-1, home page)](https://laparola-pipeline.mpero.net/ricerca.php?frase=Gerico&brano=Giosu%E8&homepage=s) | h2: "Gerico", h3: "in Giosuè (Nuova Riveduta)", boxes: ["Gerico", "Giosuè"], count: 26 |
+| Q8 | [perché in Giosuè](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%C3%A9&brano=Giosu%C3%A8) | h2: "perché", h3: "in Giosuè (Nuova Riveduta)", boxes: ["perché", "Giosuè"] |
+| Q9 | [amore (unchanged)](https://laparola-pipeline.mpero.net/ricerca.php?frase=amore) | title: "La Sacra Bibbia - amore", descr: "amore", h2: "amore", boxes: ["amore", ""], count: 223 |
+| Q10 | [search popup (ricercap): perché](https://laparola-pipeline.mpero.net/ricercap.php?frase=perch%C3%A9) | title: "perché", h2: "perché", count: 3307 |
+| Q11 | [search popup (ricercap): perché in Giosuè](https://laparola-pipeline.mpero.net/ricercap.php?frase=perch%C3%A9&brano=Giosu%C3%A8) | title: "perché", h2: "perché", h3: "in Giosuè (Nuova Riveduta)" |
+| Q12 | [search popup (ricercap): perché, Latin-1](https://laparola-pipeline.mpero.net/ricercap.php?frase=perch%E9) | title: "perché", h2: "perché", count: 3307 |
+| Q13 | [mobile search (ricercam): perché](https://laparola-pipeline.mpero.net/ricercam.php?frase=perch%C3%A9) | title: "La Sacra Bibbia - perché", h2: "perché", count: 3307 |
+| Q14 | [mobile search (ricercam): perché, Latin-1](https://laparola-pipeline.mpero.net/ricercam.php?frase=perch%E9) | title: "La Sacra Bibbia - perché", h2: "perché", count: 3307, boxes: ["perché", ""] |
+| Q15 | [mobile search (ricercam): Gerico in Giosuè](https://laparola-pipeline.mpero.net/ricercam.php?frase=Gerico&brano=Giosu%C3%A8) | h2: "Gerico", h3: "in Giosuè (Nuova Riveduta)", boxes: ["Gerico", "Giosuè"], count: 26 |
+| Q16 | [inserire_ricerca: perché](https://laparola-pipeline.mpero.net/inserire_ricerca.php?frase=perch%C3%A9) | h2: "perché", count: 3307 |
+| Q17 | [inserire_ricerca: perché, Latin-1](https://laparola-pipeline.mpero.net/inserire_ricerca.php?frase=perch%E9) | h2: "perché", count: 3307 |
+| Q18 | [l’uomo, curly apostrophe](https://laparola-pipeline.mpero.net/ricerca.php?frase=l%E2%80%99uomo) | error "Non riconosco il carattere '’'" (the whole character); valid UTF-8 |
+| Q19 | [l'uomo](https://laparola-pipeline.mpero.net/ricerca.php?frase=l%27uomo) | no syntax error (unchanged) |
+| Q20 | [search: città](https://laparola-pipeline.mpero.net/ricerca.php?frase=citt%C3%A0) | h2: "città" |
+| Q21 | [città](https://laparola-pipeline.mpero.net/ricerca.php?frase=citt%C3%A0) | found in at least one verse |
+
+## The reference parser works on UTF-8 (vistesto.php)
+
+`converti_rif()` and `converti_versetto()` no longer convert the reference to
+Latin-1: they read letters with `lunghezza_lettera()` and `lettera_prima()`
+(`funzioni.php`) and lowercase with `mb_strtolower()`. The pages that read the
+reference themselves (`testom.php`, `wiki.php`, `wikip.php`, `inserire_testo.php`,
+`testojsonp.php`) convert an old Latin-1 link to UTF-8, as `tabella_var.php` does.
+The V and R tests above check the reference formats; these add capitals with
+accents and the pages above.
+
+| ID | Open | Expected |
+|---|---|---|
+| U1 | [GIOSUÈ 1:1](https://laparola-pipeline.mpero.net/testo.php?riferimento=GIOSU%C3%88%201%3A1) | heading "Giosuè 1:1" (capitals with accents) |
+| U2 | [giosuè1:1](https://laparola-pipeline.mpero.net/testo.php?riferimento=giosu%C3%A81%3A1) | heading "Giosuè 1:1" |
+| U3 | [Giosuè.1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8.1) | heading "Giosuè 1", 18 verses (unchanged) |
+| U4 | [Gv 3:16–18](https://laparola-pipeline.mpero.net/testo.php?riferimento=Gv%203%3A16%E2%80%9318) | heading "Giovanni 3:16" (unchanged: `–` is not `-`) |
+| U5 | [testom: Giosuè 1:1-2](https://laparola-pipeline.mpero.net/testom.php?riferimento=Giosu%C3%A8%201%3A1-2) | heading "Giosuè 1:1-2", valid UTF-8 |
+| U6 | [testom: old Latin-1 link](https://laparola-pipeline.mpero.net/testom.php?riferimento=Giosu%E8%201%3A1-2) | same as U5 |
+| U7 | [wiki: Giosuè 1:1-2](https://laparola-pipeline.mpero.net/wiki.php?riferimento=Giosu%C3%A8%201%3A1-2) | heading "Giosuè 1:1-2", valid UTF-8 |
+| U8 | [wiki: old Latin-1 link](https://laparola-pipeline.mpero.net/wiki.php?riferimento=Giosu%E8%201%3A1-2) | same as U7 |
+| U9 | [wikip: Giosuè 1:1-2](https://laparola-pipeline.mpero.net/wikip.php?riferimento=Giosu%C3%A8%201%3A1-2) | heading "Giosuè 1:1-2", valid UTF-8 |
+| U10 | [wikip: old Latin-1 link](https://laparola-pipeline.mpero.net/wikip.php?riferimento=Giosu%E8%201%3A1-2) | same as U9 |
+| U11 | [inserire_testo: Giosuè 1:1-2](https://laparola-pipeline.mpero.net/inserire_testo.php?riferimento=Giosu%C3%A8%201%3A1-2) | heading "Giosuè 1:1-2", valid UTF-8 |
+| U12 | [inserire_testo: old Latin-1 link](https://laparola-pipeline.mpero.net/inserire_testo.php?riferimento=Giosu%E8%201%3A1-2) | same as U11 |
+| U13 | [testom: old Latin-1 link](https://laparola-pipeline.mpero.net/testom.php?riferimento=Giosu%E8%201%3A1-2) | title "La Sacra Bibbia - Giosuè 1:1-2" |
+| U14 | [testojsonp: old Latin-1 link](https://laparola-pipeline.mpero.net/testojsonp.php?cb=f&riferimento=Giosu%E8%201%3A1-2) | answer `f(...)` with the passage, valid UTF-8 |
+
+## Pages that declared iso-8859-1 (H)
+
+These pages said `charset=iso-8859-1` in their `<meta>`:
+- the 5 home pages (`index.html`, which is "/", its copies `default.htm`,
+  `default.html`, `bibbia1.html`, and `english.html`). They are ASCII: only the
+  `<meta>` changed. Their forms now send UTF-8 (still with `homepage=s`);
+- the 1,402 static pages of `nomi/AG`: 1,386 ASCII, 15 real Latin-1 (converted with
+  `iconv -f ISO-8859-1 -t UTF-8`; converting back gives the original byte for byte),
+  and `img/M001.htm`, already UTF-8;
+- 10 PHP pages, whose HTTP header already said UTF-8 (the header wins, so only
+  the `<meta>` was wrong).
+
+The `.html` pages are served without a charset in the HTTP header, so for them the
+browser follows the `<meta>`.
+
+| ID | Open | Expected |
+|---|---|---|
+| H1–H6 | [/](https://laparola-pipeline.mpero.net/), [index.html](https://laparola-pipeline.mpero.net/index.html), [default.htm](https://laparola-pipeline.mpero.net/default.htm), [default.html](https://laparola-pipeline.mpero.net/default.html), [bibbia1.html](https://laparola-pipeline.mpero.net/bibbia1.html), [english.html](https://laparola-pipeline.mpero.net/english.html) | `<meta>` says utf-8; valid UTF-8 |
+| H7 | [/](https://laparola-pipeline.mpero.net/) | the search form still sends `homepage=s` |
+| H8 | [perché from the home page, UTF-8](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%C3%A9&homepage=s) | heading and box "perché", 3307 verses (before: `perchÃ©`, 0 verses) |
+| H9 | [Giosuè 1 from the home page, UTF-8](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&homepage=s) | heading "Giosuè 1" |
+| H10–H11 | [Saul3.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Saul3.html), [Zaccaria2.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Zaccaria2.html) | utf-8, valid UTF-8, shows "tribù" (were Latin-1) |
+| H12 | [Amalec.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Amalec.html) | utf-8, valid UTF-8 (its `§` was Latin-1) |
+| H13 | [M001.htm](https://laparola-pipeline.mpero.net/nomi/AG/img/M001.htm) | utf-8, shows "giù" (was UTF-8 labelled Latin-1: showed `giÃ¹`) |
+| H14–H15 | [AG/index.htm](https://laparola-pipeline.mpero.net/nomi/AG/index.htm), [Abramo.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Abramo.html) | utf-8 (ASCII pages: only the `<meta>` changed) |
+| H16–H25 | `testop.php`, `testom.php`, `ricercap.php`, `ricercam.php`, `inserisci_testo.php`, `program/index.php`, `addins.php`, `video.php`, `videotemplate.php`, `video_tutorial.php` | `<meta>` says utf-8, like their HTTP header |
+
+## Dictionary of names (nomi/nomi.php)
+
+The names were looked up in Latin-1 and the result was converted again with
+`utf8_encode()`: "Belzebù" was not found, and the list showed `BelzebÃ¹`. The page
+now converts an old Latin-1 link when it reads it and queries the database in UTF-8.
+
+| ID | Open | Expected |
+|---|---|---|
+| N1 | [Belzebù](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Belzeb%C3%B9) | heading "Belzebù"; description "La traduzione greca di Baal-Zebub, il di…"; valid UTF-8 |
+| N2 | [Belzebù, old Latin-1 link](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Belzeb%F9) | same as N1 |
+| N3 | [Belzeb](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Belzeb) | same as N1 (unchanged) |
+| N4 | [Abaddon](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Abaddon) | heading "Abaddon"; "L'angelo satanico dell'abisso (Ap 9:11)." (unchanged) |
+| N5 | [Bel](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Bel) | list starting Bela, Belbaim, Beliar; link `Belzeb%C3%B9` with text "Belzebù" |
+| N6 | [initial Belz](https://laparola-pipeline.mpero.net/nomi/nomi.php?i=1&nome=Belz) | same as N1 (unchanged) |
+
+## Before and after: snapshot.mjs
+
+`snapshot.mjs` records 212 pages of the two parsers (references, searches, names)
+and compares two recordings. For each page it keeps: valid UTF-8 or not, title,
+description, headings, verses and results, the count, error messages, boxes and
+links.
+
+```
+node snapshot.mjs https://laparola-pipeline.mpero.net after.json
+node snapshot.mjs --compare snapshots/before-utf8-parsers.json after.json
+```
+
+`snapshots/before-utf8-parsers.json` is the pipeline site before the change. The
+compare lists every page that changed, with the value before and after: the
+changes should be only the ones the tests above expect.
+
 ## Known differences
 
-- `vistesto.php` still converts a UTF-8 reference to Latin-1 before parsing it
-  (lines 43-46). It works (V3) and was left as is.
-- `testojsonp.php` and `js.php` read the reference themselves, not through
-  `tabella_var.php`. `testojsonp.php` already handles Latin-1 references (B1).
-- The search phrase and passage of `ricerca.php` (`frase`, `brano` in
-  `tabella_var.php`) still use `homepage=s` and `utf8=1` as before: not changed.
+- Old links and old copies of `berea.js` still send Latin-1; the pages that read
+  them convert it to UTF-8.
+- `greco/index.php` (Greek search) is still Latin-1 and has its own parser, which
+  uses `Lettera()` on bytes; `Lettera()` is kept for it.

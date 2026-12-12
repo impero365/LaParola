@@ -288,6 +288,174 @@
       expect(h1s(q.text)[0] === 'Giosuè 1', 'heading of the link: ' + h1s(q.text)[0]));
   });
 
+  // --- Search (ricerca.php, ricercap.php -> ricfrase.php) --------------------
+  // The word index (Parole, Radici) is UTF-8; the search used to query it in Latin-1,
+  // so no accented word was found. The database ignores accents and case, like the
+  // live site: "perche" also finds "perché". Expected counts for accented words are
+  // those of www.laparola.net. The ASCII searches must not change.
+  // These tests do not check that the page is valid UTF-8: the phrase in the title,
+  // description and heading is still Latin-1 in some cases (next change).
+  const searchFields = html => ({
+    count: +((html.match(/Questa espressione appare in (\d+) versett/) || [, 0])[1]),
+    first: h1s(html).slice(0, 3),
+  });
+  const search = (id, what, path, count, first) => T(id, what, path, p => {
+    const got = searchFields(p.text);
+    return all(expect(got.count === count, `found in ${got.count} verses, not ${count}`),
+      first && expect(JSON.stringify(got.first) === JSON.stringify(first), 'first results: ' + JSON.stringify(got.first)));
+  });
+  search('S1', 'search: amore (unchanged)', '/ricerca.php?frase=amore', 223, ['Genesi 12:16', 'Genesi 18:24', 'Genesi 18:29']);
+  search('S2', 'search: Gerico in Gs (unchanged)', '/ricerca.php?frase=Gerico&brano=Gs', 26, ['Giosuè 2:1', 'Giosuè 2:2', 'Giosuè 2:3']);
+  search('S3', 'search: *amor, words starting with (unchanged)', '/ricerca.php?frase=*amor', 328, ['Genesi 10:16', 'Genesi 12:13', 'Genesi 12:16']);
+  search('S4', 'search: #mor, words containing (unchanged)', '/ricerca.php?frase=%23mor', 2032, ['Genesi 2:17', 'Genesi 3:3', 'Genesi 3:4']);
+  search('S5', 'search: /amare, root (unchanged)', '/ricerca.php?frase=/amare', 577, ['Genesi 12:13', 'Genesi 12:16', 'Genesi 18:24']);
+  search('S6', 'search: \\amato, root of a word (unchanged)', '/ricerca.php?frase=%5Camato', 577, ['Genesi 12:13', 'Genesi 12:16', 'Genesi 18:24']);
+  search('S7', 'search: amore|pace (unchanged)', '/ricerca.php?frase=amore%7Cpace', 493, ['Genesi 12:16', 'Genesi 15:15', 'Genesi 18:24']);
+  search('S8', 'search: amore pace (unchanged)', '/ricerca.php?frase=amore+pace', 10, ['Salmi 122:8', 'Isaia 38:17', 'Isaia 54:10']);
+  search('S9', 'search: amore ~odio (unchanged)', '/ricerca.php?frase=amore~odio', 218, ['Genesi 12:16', 'Genesi 18:24', 'Genesi 18:29']);
+  search('S10', 'search: (amore|pace) dio (unchanged)', '/ricerca.php?frase=(amore%7Cpace)+dio', 100, ['Genesi 26:24', 'Genesi 43:23', 'Genesi 44:17']);
+  search('S11', 'search: perche, no accent (unchanged)', '/ricerca.php?frase=perche', 3307, ['Genesi 2:3', 'Genesi 2:5', 'Genesi 2:15']);
+  search('S12', 'search: e (unchanged)', '/ricerca.php?frase=e', 21346, ['Genesi 1:1', 'Genesi 1:2', 'Genesi 1:3']);
+  search('S13', 'search: *perch (unchanged)', '/ricerca.php?frase=*perch', 3307, ['Genesi 2:3', 'Genesi 2:5', 'Genesi 2:15']);
+  search('S14', 'search: perché (UTF-8)', '/ricerca.php?frase=perch%C3%A9', 3307, ['Genesi 2:3', 'Genesi 2:5', 'Genesi 2:15']);
+  search('S15', 'search: perché from the home page (Latin-1)', '/ricerca.php?frase=perch%E9&homepage=s', 3307, ['Genesi 2:3', 'Genesi 2:5', 'Genesi 2:15']);
+  search('S16', 'search: perché with utf8=1', '/ricerca.php?frase=perch%C3%A9&utf8=1', 3307, ['Genesi 2:3', 'Genesi 2:5', 'Genesi 2:15']);
+  search('S17', 'search: più', '/ricerca.php?frase=pi%C3%B9', 1350, ['Genesi 3:1', 'Genesi 4:12']);
+  search('S18', 'search: Mosè', '/ricerca.php?frase=Mos%C3%A8', 806, ['Esodo 2:10', 'Esodo 2:11']);
+  search('S19', 'search: è (same as e: accents ignored)', '/ricerca.php?frase=%C3%A8', 21346, ['Genesi 1:1', 'Genesi 1:2', 'Genesi 1:3']);
+  search('S20', 'search: Mosè Aaronne', '/ricerca.php?frase=Mos%C3%A8+Aaronne', 148, ['Esodo 4:14', 'Esodo 4:27']);
+  search('S21', 'search: Gerico|Mosè in Gs', '/ricerca.php?frase=Gerico%7CMos%C3%A8&brano=Gs', 77, ['Giosuè 1:1', 'Giosuè 1:2']);
+  search('S22', 'search popup (ricercap): amore (unchanged)', '/ricercap.php?frase=amore', 223, ['Genesi 12:16', 'Genesi 18:24', 'Genesi 18:29']);
+  search('S23', 'search popup (ricercap): perché', '/ricercap.php?frase=perch%C3%A9', 3307, ['Genesi 2:3', 'Genesi 2:5', 'Genesi 2:15']);
+
+  // --- Search page text (ricerca.php, ricercap.php, ricercam.php, inserire_ricerca.php) --
+  // The phrase and passage are UTF-8 everywhere now (tabella_var.php, ricercam.php and
+  // inserire_ricerca.php convert the Latin-1 ones when they read them): the page is valid
+  // UTF-8 and shows "perché" and "Giosuè" in the title, description, headings and boxes.
+  const searchPage = html => ({
+    title: title(html), descr: field(html, /name="description" content="([^",]*)/),
+    h2: plain(field(html, /<h2[^>]*>([\s\S]*?)<\/h2>/) || ''), h3: plain(field(html, /<h3[^>]*>([\s\S]*?)<\/h3>/) || ''),
+    boxes: [...html.matchAll(/<input[^>]*name="(?:frase|brano)"[^>]*value="([^"]*)"/g)].map(m => plain(m[1])),
+    count: +((html.match(/Questa espressione appare in (\d+) versett/) || [, 0])[1]),
+  });
+  // want: the fields to check, e.g. {title: 'perché', count: 3307}
+  const searchText = (id, what, path, want) => T(id, what, path, p => {
+    const got = searchPage(p.text);
+    return all(isUtf8(p), noReplacement(p), ...Object.keys(want).map(k =>
+      expect(JSON.stringify(got[k]) === JSON.stringify(want[k]), `${k}: ${JSON.stringify(got[k])}`)));
+  });
+  const perche = {h2: 'perché', count: 3307};
+  searchText('Q1', 'search page: perché', '/ricerca.php?frase=perch%C3%A9',
+    {...perche, title: 'La Sacra Bibbia - perché', descr: 'perché', boxes: ['perché', '']});
+  searchText('Q2', 'search page: perché from the home page (Latin-1)', '/ricerca.php?frase=perch%E9&homepage=s',
+    {...perche, title: 'La Sacra Bibbia - perché', descr: 'perché', boxes: ['perché', '']});
+  searchText('Q3', 'search page: perché, old Latin-1 link', '/ricerca.php?frase=perch%E9',
+    {...perche, title: 'La Sacra Bibbia - perché', descr: 'perché', boxes: ['perché', '']});
+  searchText('Q4', 'search page: PERCHÉ (capitals)', '/ricerca.php?frase=PERCH%C3%89', {h2: 'PERCHÉ', count: 3307});
+  searchText('Q5', 'search page: Gerico in Giosuè', '/ricerca.php?frase=Gerico&brano=Giosu%C3%A8',
+    {h2: 'Gerico', h3: 'in Giosuè (Nuova Riveduta)', boxes: ['Gerico', 'Giosuè'], count: 26});
+  searchText('Q6', 'search page: Gerico in Giosuè (Latin-1, old link)', '/ricerca.php?frase=Gerico&brano=Giosu%E8',
+    {h2: 'Gerico', h3: 'in Giosuè (Nuova Riveduta)', boxes: ['Gerico', 'Giosuè'], count: 26});
+  searchText('Q7', 'search page: Gerico in Giosuè (Latin-1, home page)', '/ricerca.php?frase=Gerico&brano=Giosu%E8&homepage=s',
+    {h2: 'Gerico', h3: 'in Giosuè (Nuova Riveduta)', boxes: ['Gerico', 'Giosuè'], count: 26});
+  searchText('Q8', 'search page: perché in Giosuè', '/ricerca.php?frase=perch%C3%A9&brano=Giosu%C3%A8',
+    {h2: 'perché', h3: 'in Giosuè (Nuova Riveduta)', boxes: ['perché', 'Giosuè']});
+  searchText('Q9', 'search page: amore (unchanged)', '/ricerca.php?frase=amore',
+    {title: 'La Sacra Bibbia - amore', descr: 'amore', h2: 'amore', boxes: ['amore', ''], count: 223});
+  searchText('Q10', 'search popup (ricercap): perché', '/ricercap.php?frase=perch%C3%A9', {title: 'perché', ...perche});
+  searchText('Q11', 'search popup (ricercap): perché in Giosuè', '/ricercap.php?frase=perch%C3%A9&brano=Giosu%C3%A8',
+    {title: 'perché', h2: 'perché', h3: 'in Giosuè (Nuova Riveduta)'});
+  searchText('Q12', 'search popup (ricercap): perché, Latin-1', '/ricercap.php?frase=perch%E9', {title: 'perché', ...perche});
+  searchText('Q13', 'mobile search (ricercam): perché', '/ricercam.php?frase=perch%C3%A9', {title: 'La Sacra Bibbia - perché', ...perche});
+  searchText('Q14', 'mobile search (ricercam): perché, Latin-1', '/ricercam.php?frase=perch%E9',
+    {title: 'La Sacra Bibbia - perché', ...perche, boxes: ['perché', '']});
+  searchText('Q15', 'mobile search (ricercam): Gerico in Giosuè', '/ricercam.php?frase=Gerico&brano=Giosu%C3%A8',
+    {h2: 'Gerico', h3: 'in Giosuè (Nuova Riveduta)', boxes: ['Gerico', 'Giosuè'], count: 26});
+  searchText('Q16', 'inserire_ricerca: perché', '/inserire_ricerca.php?frase=perch%C3%A9', perche);
+  searchText('Q17', 'inserire_ricerca: perché, Latin-1', '/inserire_ricerca.php?frase=perch%E9', perche);
+  // The phrase parser reads whole characters: an unknown one is shown whole in the error.
+  T('Q18', 'search: l’uomo (curly apostrophe): error names the character', '/ricerca.php?frase=l%E2%80%99uomo',
+    p => all(isUtf8(p), expect(plain(p.text).includes("Non riconosco il carattere '’'"), 'no error naming ’')));
+  T('Q19', "search: l'uomo (unchanged)", '/ricerca.php?frase=l%27uomo',
+    p => expect(!/Errore di sintassi/.test(p.text), 'syntax error'));
+  searchText('Q20', 'search: città', '/ricerca.php?frase=citt%C3%A0', {h2: 'città'});
+  T('Q21', 'search: città is found', '/ricerca.php?frase=citt%C3%A0',
+    p => expect(searchPage(p.text).count > 0, 'not found'));
+
+  // --- The reference parser (vistesto.php) works on UTF-8 ------------------------
+  // Capitals with accents, and the pages that read the reference directly (testom,
+  // wiki, wikip, inserire_testo, testojsonp): an old Latin-1 link ("Giosu%E8") is
+  // converted when the page reads it, so the title and boxes are UTF-8 too.
+  const refPage = (id, what, path, h1, verses) => T(id, what, path, p => {
+    const got = h1s(p.text);
+    return all(isUtf8(p), noReplacement(p), expect(got[0] === h1, 'first heading: ' + JSON.stringify(got[0])),
+      verses !== undefined && expect(verseNumbers(p.text) === verses, `${verseNumbers(p.text)} verse numbers, not ${verses}`));
+  });
+  refPage('U1', 'testo: GIOSUÈ 1:1 (capitals)', '/testo.php?riferimento=GIOSU%C3%88%201%3A1', 'Giosuè 1:1');
+  refPage('U2', 'testo: giosuè1:1 (no space)', '/testo.php?riferimento=giosu%C3%A81%3A1', 'Giosuè 1:1');
+  refPage('U3', 'testo: Giosuè.1 (unchanged)', '/testo.php?riferimento=Giosu%C3%A8.1', 'Giosuè 1', 18);
+  refPage('U4', 'testo: Gv 3:16–18 (dash, unchanged)', '/testo.php?riferimento=Gv%203%3A16%E2%80%9318', 'Giovanni 3:16');
+  for (const [i, pg] of ['testom', 'wiki', 'wikip', 'inserire_testo'].entries()) {
+    refPage('U' + (5 + 2 * i), pg + ': Giosuè 1:1-2', `/${pg}.php?riferimento=Giosu%C3%A8%201%3A1-2`, 'Giosuè 1:1-2');
+    refPage('U' + (6 + 2 * i), pg + ': Giosuè 1:1-2, old Latin-1 link', `/${pg}.php?riferimento=Giosu%E8%201%3A1-2`, 'Giosuè 1:1-2');
+  }
+  T('U13', 'testom: title and box of an old Latin-1 link', '/testom.php?riferimento=Giosu%E8%201%3A1-2',
+    p => all(isUtf8(p), expect(title(p.text) === 'La Sacra Bibbia - Giosuè 1:1-2', 'title: ' + title(p.text))));
+  T('U14', 'testojsonp: Giosuè 1:1-2, old Latin-1 link', '/testojsonp.php?cb=f&riferimento=Giosu%E8%201%3A1-2',
+    p => all(isUtf8(p), expect(p.text.startsWith('f(') && p.text.includes('Giosu'), 'not a JSONP answer with the passage')));
+
+  // --- Pages that declared iso-8859-1 in their <meta> ---------------------------
+  // The home pages and the static pages of nomi/AG are served without a charset in
+  // the HTTP header, so the browser follows their <meta>: it must say utf-8, and the
+  // page must be valid UTF-8. The PHP pages already had a UTF-8 header; their <meta>
+  // said iso-8859-1 and now agrees with it.
+  const metaCharset = html => ((html.match(/<meta[^>]*charset=["']?([\w-]+)/i) || [, ''])[1]).toLowerCase();
+  const declaresUtf8 = (id, what, path, text) => T(id, what, path, p => all(isUtf8(p), noReplacement(p),
+    expect(metaCharset(p.text) === 'utf-8', 'meta charset: ' + metaCharset(p.text)),
+    text && expect(plain(p.text).includes(text), `no "${text}"`)));
+  declaresUtf8('H1', 'home page /', '/');
+  declaresUtf8('H2', 'home page index.html', '/index.html');
+  declaresUtf8('H3', 'home page default.htm', '/default.htm');
+  declaresUtf8('H4', 'home page default.html', '/default.html');
+  declaresUtf8('H5', 'home page bibbia1.html', '/bibbia1.html');
+  declaresUtf8('H6', 'home page english.html', '/english.html');
+  T('H7', 'home page: search form still sends homepage=s', '/',
+    p => expect(/name="homepage"[^>]*value="s"|value="s"[^>]*name="homepage"/.test(p.text), 'no homepage=s field'));
+  // What the home page form sends now: UTF-8 with homepage=s.
+  searchText('H8', 'search from the home page, now UTF-8', '/ricerca.php?frase=perch%C3%A9&homepage=s',
+    {h2: 'perché', count: 3307, boxes: ['perché', '']});
+  T('H9', 'testo from the home page, now UTF-8', '/testo.php?riferimento=Giosu%C3%A8+1&homepage=s',
+    p => all(isUtf8(p), expect(h1s(p.text)[0] === 'Giosuè 1', 'first heading: ' + h1s(p.text)[0])));
+  declaresUtf8('H10', 'nomi/AG: Saul3.html (was Latin-1)', '/nomi/AG/img/nomi/Saul3.html', 'tribù');
+  declaresUtf8('H11', 'nomi/AG: Zaccaria2.html (was Latin-1)', '/nomi/AG/img/nomi/Zaccaria2.html', 'tribù');
+  declaresUtf8('H12', 'nomi/AG: Amalec.html (was Latin-1)', '/nomi/AG/img/nomi/Amalec.html');
+  declaresUtf8('H13', 'nomi/AG: M001.htm (was UTF-8 labelled Latin-1)', '/nomi/AG/img/M001.htm', 'giù');
+  declaresUtf8('H14', 'nomi/AG: index.htm', '/nomi/AG/index.htm');
+  declaresUtf8('H15', 'nomi/AG: Abramo.html (ASCII)', '/nomi/AG/img/nomi/Abramo.html');
+  for (const [i, pg] of ['testop.php?riferimento=Giosu%C3%A8+1', 'testom.php?riferimento=Giosu%C3%A8+1', 'ricercap.php?frase=amore',
+      'ricercam.php?frase=amore', 'inserisci_testo.php', 'program/index.php', 'program/addins.php', 'program/video.php',
+      'program/videotemplate.php', 'program/video_tutorial.php'].entries())
+    declaresUtf8('H' + (16 + i), 'meta charset of ' + pg.split('?')[0], '/' + pg);
+
+  // --- Dictionary of names (nomi/nomi.php) -------------------------------------
+  const nameFields = html => ({
+    h1: h1s(html)[0], descr: field(html, /<\/h1><p>([^<]{0,40})/),
+    links: [...html.matchAll(/<a href="\/nomi\/nomi\.php\?nome=([^"]*)">([^<]*)<\/a>/g)].map(m => m[1] + ' ' + m[2]),
+  });
+  const name = (id, what, path, check) => T(id, what, path, p => all(isUtf8(p), noReplacement(p), check(nameFields(p.text))));
+  const belzebu = f => all(expect(f.h1 === 'Belzebù', 'heading: ' + f.h1),
+    expect(f.descr === 'La traduzione greca di Baal-Zebub, il di', 'description: ' + f.descr));   // first 40 characters
+  name('N1', 'names: Belzebù (UTF-8)', '/nomi/nomi.php?nome=Belzeb%C3%B9', belzebu);
+  name('N2', 'names: Belzebù (old Latin-1 link)', '/nomi/nomi.php?nome=Belzeb%F9', belzebu);
+  name('N3', 'names: Belzeb, start of the name (unchanged)', '/nomi/nomi.php?nome=Belzeb', belzebu);
+  name('N4', 'names: Abaddon (unchanged)', '/nomi/nomi.php?nome=Abaddon',
+    f => all(expect(f.h1 === 'Abaddon', 'heading: ' + f.h1), expect(f.descr === "L'angelo satanico dell'abisso (Ap 9:11).", 'description: ' + f.descr)));
+  name('N5', 'names: list for Bel, link to Belzebù', '/nomi/nomi.php?nome=Bel',
+    f => all(expect(f.h1 === 'Bel', 'heading: ' + f.h1),
+      expect(JSON.stringify(f.links.slice(0, 3)) === JSON.stringify(['Bela Bela', 'Belbaim Belbaim', 'Beliar Beliar']), 'first links: ' + JSON.stringify(f.links.slice(0, 3))),
+      expect(f.links.includes('Belzeb%C3%B9 Belzebù'), 'no link "Belzeb%C3%B9 Belzebù": ' + JSON.stringify(f.links.filter(l => l.startsWith('Belz'))))));
+  name('N6', 'names: initial Belz (unchanged)', '/nomi/nomi.php?i=1&nome=Belz', belzebu);
+
   // --- run -------------------------------------------------------------------
   const results = [];
   for (const t of tests) {
