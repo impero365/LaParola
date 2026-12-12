@@ -1,25 +1,22 @@
+// Riferimenti, frasi, versioni e brani sono codificati in UTF-8 con encodeURIComponent(),
+// come in berea_codice.js: "Giosuè 1:1" diventa Giosu%C3%A8%201%3A1 anche sui siti
+// in Latin-1 che usano questo file.
+
 function popup(rif) {
-// anche nel file per i riferimenti
+// anche nel file per i riferimenti (berea_codice.js, popupRif)
 var vers = "";
-var s;
-for (var i=1; i<popup.arguments.length; i++) {
-  s=popup.arguments[i].replace("/ /g", "+");
-  vers = vers + '&versioni[]='+s;
-}
-finpopup = window.open('https://www.laparola.net/testop.php?riferimento='+rif+vers,'popup','height=400,width=300,resizable=1,scrollbars=1,screenX=0,screenY=0,left=0,top=0,toolbar=0,location=0,directories=0,status=0,menubar=0');
+for (var i=1; i<arguments.length; i++)
+  vers += '&versioni[]=' + encodeURIComponent(arguments[i]);
+finpopup = window.open('https://www.laparola.net/testop.php?riferimento='+encodeURIComponent(rif)+vers,'popup','height=400,width=300,resizable=1,scrollbars=1,screenX=0,screenY=0,left=0,top=0,toolbar=0,location=0,directories=0,status=0,menubar=0');
 finpopup.focus();
 }
 
 function popupr(frase) {
 var arg = "";
-var s;
-for (var i=1; i<popupr.arguments.length; i++) {
-  s=popupr.arguments[i].replace("/ /g", "+");
-  if (i==1)
-    arg += '&versione='+s;
-  if (i==2)
-    arg += '&brano='+s;
-}
-finpopup = window.open('https://www.laparola.net/ricercap.php?frase='+frase+arg,'popup','height=400,width=300,resizable=1,scrollbars=1,screenX=0,screenY=0,left=0,top=0,toolbar=0,location=0,directories=0,status=0,menubar=0');
+if (arguments.length>1)
+  arg += '&versione=' + encodeURIComponent(arguments[1]);
+if (arguments.length>2)
+  arg += '&brano=' + encodeURIComponent(arguments[2]);
+finpopup = window.open('https://www.laparola.net/ricercap.php?frase='+encodeURIComponent(frase)+arg,'popup','height=400,width=300,resizable=1,scrollbars=1,screenX=0,screenY=0,left=0,top=0,toolbar=0,location=0,directories=0,status=0,menubar=0');
 finpopup.focus();
 }

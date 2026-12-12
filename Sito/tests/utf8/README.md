@@ -46,6 +46,10 @@ No page declares `iso-8859-1` any more: the 5 home pages, the 1,402 static pages
 of `nomi/AG` (15 of them converted from Latin-1) and 10 PHP pages now say `utf-8`.
 See "Pages that declared iso-8859-1" in `browser-tests.md`.
 
+`popup.js` (`popup()` and `popupr()`, the links written by hand) now encodes the
+reference, phrase, versions and passage as UTF-8 with `encodeURIComponent()`, like
+Berea: see "popup.js" in `browser-tests.md`.
+
 ## Files
 
 - `visible.hurl`: pages whose output changes. They contain the accented text as
@@ -54,7 +58,7 @@ See "Pages that declared iso-8859-1" in `browser-tests.md`.
   The page must look the same as before: same title, no `Parse error`, valid UTF-8.
 - `browser-tests.md`: tests to run in the browser for `greco/font.php`,
   `testojsonp.php`, `greco/parola.php` and `vistesto.php`, one by one.
-- `browser-tests.js`: the same 152 tests, all at once: paste it in the browser
+- `browser-tests.js`: the same 158 tests, all at once: paste it in the browser
   console on the site to test; it prints a table of PASS / FAIL.
 - `snapshot.mjs`: records 212 pages of the search and the reference parser and
   compares two recordings (Node 18 or later); `snapshots/before-utf8-parsers.json`

@@ -3,7 +3,7 @@
 For the four files converted by hand from Latin-1 to UTF-8: `greco/font.php`,
 `testojsonp.php`, `greco/parola.php` and `vistesto.php` (which shows the Bible
 text on `testo.php` and on the other pages listed below), for the Berea script
-(`berea.js`) and for the reference of `testo.php` and `testop.php`
+(`berea.js`), for `popup.js` and for the reference of `testo.php` and `testop.php`
 (`tabella_var.php`), which now accepts Latin-1 references, and for the search,
 the reference parser and the dictionary of names, which now work in UTF-8.
 
@@ -17,7 +17,7 @@ for another copy of the site, change the address.
 3. Paste the whole content of `browser-tests.js` and press Enter
    (Firefox may ask you to type `allow pasting` first).
 
-It runs the 152 tests below and prints a table with PASS, FAIL or NEEDS DATA
+It runs the 158 tests below and prints a table with PASS, FAIL or NEEDS DATA
 (the test needs database tables that are not imported on that site), then a
 summary line. The tests below have the same IDs, to check a single one by hand.
 
@@ -35,6 +35,8 @@ Q20, Q21, U6, U8, U10, U13. The others check cases that must not change.
 
 The H tests were added when the pages that declared `iso-8859-1` moved to UTF-8.
 On the code before, all fail except H7 and H9.
+
+The popup.js tests (PJ) were added with its fix: on the code before, PJ1–PJ4 fail.
 
 ## Checking one page by hand
 
@@ -174,6 +176,30 @@ from the console script.
 `berea.js` was changed by replacing the word `escape` in the packer's word list
 with `encodeURIComponent`: that word is used only by the two calls. Unpacked, the
 new file is the old one with exactly those two calls changed.
+
+## popup.js (popup() and popupr())
+
+`popup.js` has the two functions that links call by hand:
+`javascript:popup('Gv 3:16')` opens the passage in `testop.php`, and
+`javascript:popupr('abba')` opens a search in `ricercap.php`. `capo.php` loads it in
+almost every page; `funzioni.php`, `ricfrase.php` ("Mostra capitolo") and the
+`nomi/AG` pages write such links, and `inserire_bibbia.php` tells other sites how
+to use it. It put the reference, phrase, versions and passage in the URL as they
+were, so on a Latin-1 site "Giosuè" became `Giosu%E8`. Now it encodes them with
+`encodeURIComponent()`, like `popupRif()` in Berea. (Its `replace("/ /g", "+")`,
+which did nothing, is gone.)
+
+PJ1–PJ4 run the real functions from `/popup.js` with a fake `window.open` and check
+the URLs they open; PJ5–PJ6 open those URLs.
+
+| ID | Call | Expected URL | Before the fix |
+|---|---|---|---|
+| PJ1 | `popup('Giosuè 1:1')` | `testop.php?riferimento=Giosu%C3%A8%201%3A1` | `riferimento=Giosuè 1:1` |
+| PJ2 | `popup('gv3:16', 'C.E.I.')`, `popup('gv 3:16', 'Nuova Riveduta', 'Commentario')` | `riferimento=gv3%3A16&versioni[]=C.E.I.`, `riferimento=gv%203%3A16&versioni[]=Nuova%20Riveduta&versioni[]=Commentario` | not encoded |
+| PJ3 | `popup('1Cr 9:14; Ne 11:15')` (as in `nomi/AG`) | `riferimento=1Cr%209%3A14%3B%20Ne%2011%3A15` | not encoded |
+| PJ4 | `popupr('perché', 'C.E.I.', 'Giosuè')`, `popupr('abba')` | `ricercap.php?frase=perch%C3%A9&versione=C.E.I.&brano=Giosu%C3%A8`, `ricercap.php?frase=abba` | `frase=perché&…&brano=Giosuè` |
+| PJ5 | [the URL of PJ1](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%C3%A8%201%3A1) | title "Giosuè 1:1" | same |
+| PJ6 | [a URL of popupr()](https://laparola-pipeline.mpero.net/ricercap.php?frase=perch%C3%A9&versione=Nuova%20Riveduta&brano=Giosu%C3%A8) | heading "in Giosuè (Nuova Riveduta)" | same |
 
 ## Reference of testo.php and testop.php (tabella_var.php)
 

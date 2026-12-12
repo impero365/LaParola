@@ -220,6 +220,37 @@
     catch (e) { return 'cannot run berea_codice.js: ' + e.message; }
   });
 
+  // --- popup.js: popup() and popupr(), called by hand in links ----------------
+  // javascript:popup('Gv 3:16') opens testop.php, popupr('abba') opens ricercap.php.
+  // They put their arguments in the URL as they were: on a Latin-1 site "Giosuè"
+  // became Giosu%E8. Now they encode them as UTF-8, like popupRif() in Berea.
+  // Run the real functions with a fake window and look at the URLs they open.
+  const popupUrls = (code, calls) => {
+    const urls = [], fakeWindow = {open(u) { urls.push(u); return {focus() {}}; }};
+    const f = new Function('window', 'finpopup', code + '\n;return {popup, popupr};')(fakeWindow, null);
+    calls(f);
+    return urls;
+  };
+  const popupCase = (id, what, calls, want) => T(id, 'popup.js: ' + what, '/popup.js', p => {
+    let urls;
+    try { urls = popupUrls(p.text, calls); } catch (e) { return 'cannot run popup.js: ' + e.message; }
+    return all(...want.map((w, i) => expect(urls[i] === w, `URL ${i + 1}: ${urls[i]}`)));
+  });
+  const TP = 'https://www.laparola.net/testop.php?riferimento=', RP = 'https://www.laparola.net/ricercap.php?frase=';
+  popupCase('PJ1', "popup('Giosuè 1:1')", f => f.popup('Giosuè 1:1'), [TP + 'Giosu%C3%A8%201%3A1']);
+  popupCase('PJ2', "popup('gv3:16', 'C.E.I.') and with two versions", f => {
+    f.popup('gv3:16', 'C.E.I.'); f.popup('gv 3:16', 'Nuova Riveduta', 'Commentario');
+  }, [TP + 'gv3%3A16&versioni[]=C.E.I.', TP + 'gv%203%3A16&versioni[]=Nuova%20Riveduta&versioni[]=Commentario']);
+  popupCase('PJ3', "popup('1Cr 9:14; Ne 11:15') (nomi/AG pages)", f => f.popup('1Cr 9:14; Ne 11:15'),
+    [TP + '1Cr%209%3A14%3B%20Ne%2011%3A15']);
+  popupCase('PJ4', "popupr('perché', 'C.E.I.', 'Giosuè')", f => { f.popupr('perché', 'C.E.I.', 'Giosuè'); f.popupr('abba'); },
+    [RP + 'perch%C3%A9&versione=C.E.I.&brano=Giosu%C3%A8', RP + 'abba']);
+  // The URL built by popup() opens the right passage.
+  T('PJ5', 'popup.js: the URL of popup() opens Giosuè 1:1', '/testop.php?riferimento=Giosu%C3%A8%201%3A1',
+    p => all(isUtf8(p), expect(title(p.text) === 'Giosuè 1:1', 'title: ' + title(p.text))));
+  T('PJ6', 'popup.js: the URL of popupr() finds perché in Giosuè', '/ricercap.php?frase=perch%C3%A9&versione=Nuova%20Riveduta&brano=Giosu%C3%A8',
+    p => all(isUtf8(p), expect(searchPage(p.text).h3 === 'in Giosuè (Nuova Riveduta)', 'h3: ' + searchPage(p.text).h3)));
+
   // --- tabella_var.php: the reference of testo.php and testop.php -------------
   // It now turns a Latin-1 reference (Berea's escape(), the Latin-1 home pages with
   // homepage=s, old links) into UTF-8. Checked: title, search box, "Indirizzo di
