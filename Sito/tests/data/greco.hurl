@@ -11,6 +11,8 @@ xpath "normalize-space(//title)" == "New Testament Manuscripts"
 xpath "count(//tr)" >= 4000                       # 4074 rows on www.laparola.net
 body contains "p<sup>46</sup>"                    # papyrus P46
 body not contains "doesn't exist"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists
 
 # greco/index.php: Greek text of a passage (table GVersetti).
 GET {{base}}/greco/index.php?rif1=47&rif2=1:1
@@ -20,6 +22,8 @@ xpath "normalize-space(//title)" == "New Testament Greek"
 xpath "normalize-space(//body)" contains "Β\u{1F77}βλος"   # Matthew 1:1 (the page uses U+1F77, U+1F71, U+1F7D)
 xpath "normalize-space(//body)" contains "Ἀβρα\u{1F71}μ"
 body not contains "doesn't exist"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists
 
 # greco/concordanza.php: words starting with alpha (table GVocab).
 GET {{base}}/greco/concordanza.php?letter=945
@@ -28,6 +32,8 @@ HTTP 200
 xpath "count(//a/span[@class='uni'])" >= 900       # 907 words on www.laparola.net
 xpath "normalize-space((//a/span[@class='uni'])[1])" == "Ἀαρ\u{1F7D}ν"
 body not contains "doesn't exist"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists
 
 # greco/parola.php: a word of the vocabulary (tables GVocab, GParole). The link to this
 # site's dictionary is shown only when the word is found in GVocab.
@@ -38,6 +44,8 @@ xpath "normalize-space(//title)" == "Greek New Testament - ἀγάπη"
 xpath "normalize-space(//h2)" == "Definitions"
 body contains "parole.php?parola="
 body not contains "doesn't exist"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists
 
 # greco/index.php: variants of 1 Corinthians 6:14 (tables Varianti, Sostegno).
 # (c1) is the code "¢" of sostegno.sql: greco/index.php (still Latin-1) finds it only
@@ -49,3 +57,5 @@ body contains "Variant readings"
 body contains "ἐξεγερεῖ"
 body contains "p<sup>46</sup><sup>(c1)</sup>"
 body not contains "doesn't exist"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists

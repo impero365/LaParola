@@ -76,9 +76,10 @@ def hurl_entry(url, status, title):
     lines = [f'# {url}', f'GET {{{{base}}}}{url}', f'HTTP {status}', '[Asserts]']
     if title:
         lines.append(f'xpath "normalize-space(//title)" == {hurl_string(title)}')
-    # Fatal errors break the page (build red), Warnings do not (build yellow).
-    lines.append(r'body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red')
-    lines.append(r'body not matches /<b>Warning<\/b>:/                     # page works: build yellow')
+    # Fatal errors break the page (build red); Warnings, Notices and Deprecated do not (build yellow).
+    # A failed check prints the PHP message (type, text, file and line), not the whole page.
+    lines.append(r'regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red')
+    lines.append(r'regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow')
     return '\n'.join(lines) + '\n'
 
 

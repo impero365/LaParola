@@ -55,11 +55,17 @@ Berea: see "popup.js" in `browser-tests.md`.
 - `visible.hurl`: pages whose output changes. They contain the accented text as
   real UTF-8 (`gesù`, `Giosuè`, `canonicità`, ...) and no double conversion (`Ã`).
 - `unchanged.hurl`: pages where the accented characters were only in PHP comments.
-  The page must look the same as before: same title, no `Parse error`, valid UTF-8.
+  The page must look the same as before: same title, valid UTF-8.
+- Every entry of both files also fails if the page shows a PHP error: `Fatal error`,
+  `Parse error`, `Warning`, `Notice` or `Deprecated`, as in the smoke tests.
 - `browser-tests.md`: tests to run in the browser for `greco/font.php`,
   `testojsonp.php`, `greco/parola.php` and `vistesto.php`, one by one.
 - `browser-tests.js`: the same 163 tests, all at once: paste it in the browser
-  console on the site to test; it prints a table of PASS / FAIL.
+  console on the site to test; it prints a table of PASS / FAIL. Every page a test
+  loads is also checked for PHP errors: a `Fatal error`, `Parse error`, `Warning`,
+  `Notice` or `Deprecated` makes the test FAIL, and the column `problem` gives the
+  message, the file, the line and the page (e.g. `PHP Warning: Undefined variable
+  $video in /program/videotemplate.php on line 22 (/program/videotemplate.php)`).
 - `utf8-test-cases.xlsx`: the 160 browser tests and 52 page checks of 2026-12-12 with
   the problem, the steps to reproduce it by hand, the URL and the result on
   laparola-pipeline.mpero.net and on www.laparola.net (and where the error shows

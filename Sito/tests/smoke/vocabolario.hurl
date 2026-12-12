@@ -5,20 +5,20 @@ GET {{base}}/vocabolario/index.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Vocabolario greco"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /vocabolario/parole.php
 GET {{base}}/vocabolario/parole.php
 HTTP 302
 [Asserts]
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /vocabolario/parole.php?parola=&
 GET {{base}}/vocabolario/parole.php?parola=&
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia -"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow

@@ -21,6 +21,11 @@ It runs the 163 tests below and prints a table with PASS, FAIL or NEEDS DATA
 (the test needs database tables that are not imported on that site), then a
 summary line. The tests below have the same IDs, to check a single one by hand.
 
+Every page a test loads (also the pages a test opens from a link, as in R19) is
+checked for PHP errors: a `Fatal error`, `Parse error`, `Warning`, `Notice` or
+`Deprecated` makes the test FAIL, and the problem column gives the message, the
+file and line, and the page. A NEEDS DATA test stays NEEDS DATA but still shows them.
+
 Before the deploy, on the old code, 6 tests fail: F1, F2, P1, P2, V14, V23 (the
 problems this conversion fixes) and P5 needs the Greek data. After the deploy,
 all should pass except P5 until the Greek tables are imported.

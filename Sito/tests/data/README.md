@@ -11,7 +11,8 @@ They are written by hand: `tests/smoke/generate.py` deletes every `*.hurl` in
 - `greco.hurl`: the Greek tables. Manuscripts list (`Mss`), Greek text of a passage
   (`GVersetti`), concordance and vocabulary (`GVocab`, `GParole`), variants of
   1 Corinthians 6:14 (`Varianti`, `Sostegno`). Expected values come from
-  www.laparola.net.
+  www.laparola.net. Every entry also fails if the page shows a PHP error
+  (`Fatal error`, `Parse error`, `Warning`, `Notice`, `Deprecated`).
 
 Run them like the smoke tests:
 

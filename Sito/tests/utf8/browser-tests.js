@@ -15,6 +15,14 @@
 
   // --- helpers --------------------------------------------------------------
 
+  // PHP errors printed in a page ("<b>Warning</b>:  Undefined variable $x in <b>file</b>
+  // on line <b>12</b>"), also inside JSON (where "/" is written "\/"). Every page a test
+  // loads is checked, and the errors are reported with the test's result.
+  let phpErrors = [];
+  const PHP_ERROR = /<b>(Fatal error|Parse error|Warning|Notice|Deprecated)<\\?\/b>:([\s\S]*?)(?:<br ?\\?\/?>|\n|$)/g;
+  const findPhpErrors = (text, path) => [...text.matchAll(PHP_ERROR)].map(m =>
+    `PHP ${m[1]}:${m[2].replace(/\\\//g, '/').replace(/<[^>]*>/g, '').replace(/\/var\/www\/html/g, '').replace(/\s+/g, ' ').trimEnd()} (${path})`);
+
   // Download a page as raw bytes; check it is valid UTF-8.
   async function load(path) {
     const r = await fetch(BASE + path, {cache: 'no-store'});
@@ -22,6 +30,7 @@
     let utf8 = true, text;
     try { text = new TextDecoder('utf-8', {fatal: true}).decode(bytes); }
     catch (e) { utf8 = false; text = new TextDecoder('utf-8').decode(bytes); }
+    for (const e of findPhpErrors(text, path)) if (!phpErrors.includes(e)) phpErrors.push(e);
     return {status: r.status, utf8, text, type: r.headers.get('content-type') || ''};
   }
   const ENTITIES = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', laquo: '«', raquo: '»',
@@ -522,12 +531,14 @@
   const results = [];
   for (const t of tests) {
     let result, problem = '';
+    phpErrors = [];
     try {
       const p = await load(t.path);
       problem = p.status !== 200 ? 'HTTP ' + p.status : await t.check(p);
     } catch (e) { problem = 'error: ' + e.message; }
-    result = problem === 'NEEDS DATA' ? 'NEEDS DATA' : problem ? 'FAIL' : 'PASS';
-    results.push({test: t.id, what: t.what, result, problem: problem === 'NEEDS DATA' ? '' : problem, url: BASE + t.path});
+    result = problem === 'NEEDS DATA' ? 'NEEDS DATA' : problem || phpErrors.length ? 'FAIL' : 'PASS';
+    problem = [problem === 'NEEDS DATA' ? '' : problem, ...phpErrors].filter(Boolean).join('; ');
+    results.push({test: t.id, what: t.what, result, problem, url: BASE + t.path});
   }
   const count = r => results.filter(x => x.result === r).length;
   console.table(results);

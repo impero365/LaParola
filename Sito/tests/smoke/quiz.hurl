@@ -5,5 +5,5 @@ GET {{base}}/quiz/index.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Quiz"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow

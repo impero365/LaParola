@@ -5,44 +5,44 @@ GET {{base}}/interlineare/capitoli.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Interlineare greco-italiano del Nuovo Testamento, diviso per capitoli"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /interlineare/contenuto.php
 GET {{base}}/interlineare/contenuto.php
 HTTP 200
 [Asserts]
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /interlineare/index.php
 GET {{base}}/interlineare/index.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Interlineare greco-italiano del Nuovo Testamento"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /interlineare/index.php?libro=1&capitolo=1
 GET {{base}}/interlineare/index.php?libro=1&capitolo=1
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Interlineare greco-italiano del Nuovo Testamento"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /interlineare/index.php?libro=1&capitolo=2
 GET {{base}}/interlineare/index.php?libro=1&capitolo=2
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Interlineare greco-italiano del Nuovo Testamento"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /interlineare/index.php?libro=1&capitolo=3
 GET {{base}}/interlineare/index.php?libro=1&capitolo=3
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Interlineare greco-italiano del Nuovo Testamento"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow

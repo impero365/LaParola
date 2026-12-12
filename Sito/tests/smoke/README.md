@@ -2,11 +2,12 @@
 
 A quick check of every PHP page of the site after a deploy: each page must answer
 with the expected status code and page title, and must not show a PHP error
-(`Fatal error`, `Parse error`, `Warning`; Notice and Deprecated are ignored).
+(`Fatal error`, `Parse error`, `Warning`, `Notice`, `Deprecated`).
 
 In Jenkins:
 - a PHP `Fatal error` or `Parse error` (the page is broken) makes the build **red**;
-- any other failed check (status, title, `Warning`, page not valid UTF-8) makes it **yellow**.
+- any other failed check (status, title, `Warning`, `Notice`, `Deprecated`, page not valid
+  UTF-8) makes it **yellow**.
 
 The tests are written for [Hurl](https://hurl.dev): plain-text HTTP requests with checks.
 One entry looks like this:
@@ -17,8 +18,8 @@ GET {{base}}/testo.php?riferimento=Giovanni+3:16
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Giovanni 3:16 (Nuova Riveduta)"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 ```
 
 ## Files

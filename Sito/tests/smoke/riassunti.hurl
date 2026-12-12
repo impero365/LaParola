@@ -5,29 +5,29 @@ GET {{base}}/riassunti/index.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Riassunti dei capitoli della Bibbia"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /riassunti/riassunto.php
 GET {{base}}/riassunti/riassunto.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Un riassunto di Genesi 1, generato dall'intelligenza artificiale"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /riassunti/riassunto.php?libro=1&capitolo=1
 GET {{base}}/riassunti/riassunto.php?libro=1&capitolo=1
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Un riassunto di Genesi 1, generato dall'intelligenza artificiale"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
 # /riassunti/riassunto.php?libro=1&capitolo=2
 GET {{base}}/riassunti/riassunto.php?libro=1&capitolo=2
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Un riassunto di Genesi 2, generato dall'intelligenza artificiale"
-body not matches /<b>(Fatal error|Parse error)<\/b>:/    # page broken: build red
-body not matches /<b>Warning<\/b>:/                     # page works: build yellow
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
