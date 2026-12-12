@@ -225,9 +225,9 @@ the URLs they open; PJ5–PJ6 open those URLs.
 
 `tabella_var.php` reads the reference for `testo.php`, `testop.php`, `ricerca.php`
 and `ricercap.php`. It now turns a Latin-1 reference into UTF-8. Latin-1
-references come from old copies of Berea (`escape()`), from the Latin-1 home
-pages (`index.html` and the others: their form sends `homepage=s`) and from old
-links. Before, they made the page invalid UTF-8.
+references come from old copies of Berea (`escape()`) and from old links, also
+those made by the old Latin-1 home pages (`index.html` and the others, whose form
+sent `homepage=s`). Before, they made the page invalid UTF-8.
 
 Also changed with it:
 - the search box on `testo.php` (`tabella.php` line 13) now reads the reference as
@@ -244,9 +244,9 @@ continuo") and the "Non capisco" message, and that the page is valid UTF-8.
 | ID | Open | Expected | Before the fix |
 |---|---|---|---|
 | R1 | [testo.php, Latin-1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1) | title "La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)"; box `Giosu&egrave; 1`; page link `riferimento=Giosu%C3%A8+1` | title "Giosu� 1"; link `Giosu%E8+1` |
-| R2 | [Latin-1 from the home page form](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1&homepage=s) | same title; box `Giosuè 1`; link `Giosu%C3%A8+1` | title "Giosu� 1" |
+| R2 | [Latin-1, old home page link](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1&homepage=s) (`homepage=s` is ignored) | same title; box `Giosu&egrave; 1`; link `Giosu%C3%A8+1` | title "Giosu� 1" |
 | R3 | [UTF-8, normal link](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1) | same title; box `Giosu&egrave; 1`; link `Giosu%C3%A8+1` | box `GiosuÃ¨ 1` |
-| R4 | [UTF-8 with homepage=s](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&homepage=s) | same title; box `Giosuè 1`; link `Giosu%C3%A8+1` | box `GiosuÃ¨ 1`; link `Giosu%C3%83%C2%A8+1` |
+| R4 | [UTF-8 with homepage=s](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&homepage=s) (ignored) | same title; box `Giosu&egrave; 1`; link `Giosu%C3%A8+1` | box `GiosuÃ¨ 1`; link `Giosu%C3%83%C2%A8+1` |
 | R5 | [ASCII](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+3:16) | title "La Sacra Bibbia - Giovanni 3:16 (Nuova Riveduta)"; box `Giovanni 3:16`; link `Giovanni+3%3A16`; app link `v1=JN3_16` | same |
 | R6 | [ASCII with homepage=s](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+3:16&homepage=s) | same as R5 | same |
 | R7 | [UTF-8 with utf8=1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&utf8=1) | title with "Giosuè 1"; heading "Giosuè 1"; link `riferimento=Giosu%C3%A8+1&utf8=1` | title "Giosu� 1"; link `Giosu%E8+1` |
@@ -270,9 +270,9 @@ into Latin-1 and query the index with it, so no word with an accent was found:
 "perché" gave "Questa espressione non appare". Now the phrase stays UTF-8 from the
 request to the database:
 - `tabella_var.php` (for `ricerca.php` and `ricercap.php`), `ricercam.php` and
-  `inserire_ricerca.php` convert a Latin-1 phrase or passage (home pages with
-  `homepage=s`, old links) to UTF-8 when they read it; `homepage` and `utf8` no
-  longer change the encoding;
+  `inserire_ricerca.php` convert a Latin-1 phrase or passage (old links, also
+  those of the old home pages with `homepage=s`) to UTF-8 when they read it; `utf8`
+  no longer changes the encoding, and `homepage` was removed;
 - the phrase parser (`trova_frase()` in `ricfrase.php`) reads UTF-8: a word is a
   run of letters, read whole with `lunghezza_lettera()` (`funzioni.php`), and it
   lowercases with `mb_strtolower()`, so "PERCHÉ" works too;
@@ -371,7 +371,8 @@ accents and the pages above.
 These pages said `charset=iso-8859-1` in their `<meta>`:
 - the 5 home pages (`index.html`, which is "/", its copies `default.htm`,
   `default.html`, `bibbia1.html`, and `english.html`). They are ASCII: only the
-  `<meta>` changed. Their forms now send UTF-8 (still with `homepage=s`);
+  `<meta>` changed. Their forms now send UTF-8, without the old hidden field
+  `homepage=s` (see "The homepage parameter" below);
 - the 1,402 static pages of `nomi/AG`: 1,386 ASCII, 15 real Latin-1 (converted with
   `iconv -f ISO-8859-1 -t UTF-8`; converting back gives the original byte for byte),
   and `img/M001.htm`, already UTF-8;
@@ -384,14 +385,25 @@ browser follows the `<meta>`.
 | ID | Open | Expected |
 |---|---|---|
 | H1–H6 | [/](https://laparola-pipeline.mpero.net/), [index.html](https://laparola-pipeline.mpero.net/index.html), [default.htm](https://laparola-pipeline.mpero.net/default.htm), [default.html](https://laparola-pipeline.mpero.net/default.html), [bibbia1.html](https://laparola-pipeline.mpero.net/bibbia1.html), [english.html](https://laparola-pipeline.mpero.net/english.html) | `<meta>` says utf-8; valid UTF-8 |
-| H7 | [/](https://laparola-pipeline.mpero.net/) | the search form still sends `homepage=s` |
-| H8 | [perché from the home page, UTF-8](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%C3%A9&homepage=s) | heading and box "perché", 3307 verses (before: `perchÃ©`, 0 verses) |
-| H9 | [Giosuè 1 from the home page, UTF-8](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&homepage=s) | heading "Giosuè 1" |
+| H7 | [/](https://laparola-pipeline.mpero.net/) | the forms no longer have the hidden field `homepage` (source, Ctrl+F `homepage`: not found) |
+| H8 | [perché, old home page link, UTF-8](https://laparola-pipeline.mpero.net/ricerca.php?frase=perch%C3%A9&homepage=s) | heading and box "perché", 3307 verses (before: `perchÃ©`, 0 verses) |
+| H9 | [Giosuè 1, old home page link, UTF-8](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&homepage=s) | heading "Giosuè 1" |
 | H10–H11 | [Saul3.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Saul3.html), [Zaccaria2.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Zaccaria2.html) | utf-8, valid UTF-8, shows "tribù" (were Latin-1) |
 | H12 | [Amalec.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Amalec.html) | utf-8, valid UTF-8 (its `§` was Latin-1) |
 | H13 | [M001.htm](https://laparola-pipeline.mpero.net/nomi/AG/img/M001.htm) | utf-8, image text `alt="Vai giù"` (was UTF-8 labelled Latin-1: showed `giÃ¹`) |
 | H14–H15 | [AG/index.htm](https://laparola-pipeline.mpero.net/nomi/AG/index.htm), [Abramo.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Abramo.html) | utf-8 (ASCII pages: only the `<meta>` changed) |
 | H16–H25 | `testop.php`, `testom.php`, `ricercap.php`, `ricercam.php`, `inserisci_testo.php`, `program/index.php`, `addins.php`, `video.php`, `videotemplate.php`, `video_tutorial.php` | `<meta>` says utf-8, like their HTTP header |
+
+### The homepage parameter
+
+The home page forms sent the hidden field `homepage=s` ("sì": the text comes from the
+Latin-1 home page), and `tabella_var.php`, `tabella.php` and `ricfrase.php` used it to
+choose the conversion. Now the home pages are UTF-8 and a Latin-1 text is recognised
+from its bytes, so the field and the parameter were removed. Old links that still
+have `homepage=s` work: the parameter is ignored (R2, R4, R6, S15, Q2, Q7, H8, H9).
+The only visible change: the reference box of `testo.php` now always prints the
+reference through `htmlentities()` (`Giosu&egrave; 1` in the source, "Giosuè 1" on
+screen), also with `homepage=s` (R2, R4).
 
 ## Dictionary of names (nomi/nomi.php)
 

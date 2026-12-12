@@ -272,8 +272,8 @@
     p => all(isUtf8(p), expect(searchPage(p.text).h3 === 'in Giosuè (Nuova Riveduta)', 'h3: ' + searchPage(p.text).h3)));
 
   // --- tabella_var.php: the reference of testo.php and testop.php -------------
-  // It now turns a Latin-1 reference (Berea's escape(), the Latin-1 home pages with
-  // homepage=s, old links) into UTF-8. Checked: title, search box, "Indirizzo di
+  // It now turns a Latin-1 reference (Berea's escape(), old links, also those made by
+  // the old Latin-1 home pages with homepage=s) into UTF-8. Checked: title, search box, "Indirizzo di
   // questa pagina" link, "testo continuo" link, headings, message. The ASCII,
   // empty and <b> cases must stay exactly as before.
   const field = (html, re) => (html.match(re) || [, null])[1];
@@ -292,16 +292,16 @@
   const NR = '&versioni[]=Nuova+Riveduta', giosue1 = {h1: ['Giosuè 1'], app: 'w1=bible&t1=local%3Anr&v1=JS1_1'};
   reference('R1', 'testo: Latin-1 reference (old link)', '/testo.php?riferimento=Giosu%E8+1',
     {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosu&egrave; 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
-  reference('R2', 'testo: Latin-1, from the home page form', '/testo.php?riferimento=Giosu%E8+1&homepage=s',
-    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosuè 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
+  reference('R2', 'testo: Latin-1, old home page link (homepage=s is ignored)', '/testo.php?riferimento=Giosu%E8+1&homepage=s',
+    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosu&egrave; 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
   reference('R3', 'testo: UTF-8 reference (normal link)', '/testo.php?riferimento=Giosu%C3%A8+1',
     {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosu&egrave; 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
-  reference('R4', 'testo: UTF-8 with homepage=s', '/testo.php?riferimento=Giosu%C3%A8+1&homepage=s',
-    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosuè 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
+  reference('R4', 'testo: UTF-8 with homepage=s (ignored)', '/testo.php?riferimento=Giosu%C3%A8+1&homepage=s',
+    {...giosue1, title: 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', box: 'Giosu&egrave; 1', link: '/testo.php?riferimento=Giosu%C3%A8+1' + NR});
   reference('R5', 'testo: ASCII reference (unchanged)', '/testo.php?riferimento=Giovanni+3:16',
     {title: 'La Sacra Bibbia - Giovanni 3:16 (Nuova Riveduta)', h1: ['Giovanni 3:16'], box: 'Giovanni 3:16',
      link: '/testo.php?riferimento=Giovanni+3%3A16' + NR, app: 'w1=bible&t1=local%3Anr&v1=JN3_16'});
-  reference('R6', 'testo: ASCII with homepage=s (unchanged)', '/testo.php?riferimento=Giovanni+3:16&homepage=s',
+  reference('R6', 'testo: ASCII with homepage=s (ignored, unchanged)', '/testo.php?riferimento=Giovanni+3:16&homepage=s',
     {title: 'La Sacra Bibbia - Giovanni 3:16 (Nuova Riveduta)', h1: ['Giovanni 3:16'], box: 'Giovanni 3:16',
      link: '/testo.php?riferimento=Giovanni+3%3A16' + NR, app: 'w1=bible&t1=local%3Anr&v1=JN3_16'});
   reference('R7', 'testo: UTF-8 with utf8=1', '/testo.php?riferimento=Giosu%C3%A8+1&utf8=1',
@@ -470,12 +470,13 @@
   declaresUtf8('H4', 'home page default.html', '/default.html');
   declaresUtf8('H5', 'home page bibbia1.html', '/bibbia1.html');
   declaresUtf8('H6', 'home page english.html', '/english.html');
-  T('H7', 'home page: search form still sends homepage=s', '/',
-    p => expect(/name="homepage"[^>]*value="s"|value="s"[^>]*name="homepage"/.test(p.text), 'no homepage=s field'));
-  // What the home page form sends now: UTF-8 with homepage=s.
-  searchText('H8', 'search from the home page, now UTF-8', '/ricerca.php?frase=perch%C3%A9&homepage=s',
+  T('H7', 'home page: the forms no longer send homepage=s', '/',
+    p => expect(!/name="homepage"/.test(p.text), 'the page still has the homepage field'));
+  // Links made by the home page form before homepage was removed: UTF-8 with homepage=s.
+  // The parameter is now ignored, so they must keep working.
+  searchText('H8', 'search: old home page link, UTF-8 with homepage=s', '/ricerca.php?frase=perch%C3%A9&homepage=s',
     {h2: 'perché', count: 3307, boxes: ['perché', '']});
-  T('H9', 'testo from the home page, now UTF-8', '/testo.php?riferimento=Giosu%C3%A8+1&homepage=s',
+  T('H9', 'testo: old home page link, UTF-8 with homepage=s', '/testo.php?riferimento=Giosu%C3%A8+1&homepage=s',
     p => all(isUtf8(p), expect(h1s(p.text)[0] === 'Giosuè 1', 'first heading: ' + h1s(p.text)[0])));
   declaresUtf8('H10', 'nomi/AG: Saul3.html (was Latin-1)', '/nomi/AG/img/nomi/Saul3.html', 'tribù');
   declaresUtf8('H11', 'nomi/AG: Zaccaria2.html (was Latin-1)', '/nomi/AG/img/nomi/Zaccaria2.html', 'tribù');

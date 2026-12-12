@@ -2,7 +2,7 @@
 include("conn.php");
 include("vistesto.php");
 
-function ricfrase($frase,$versione,$brano,$nBraniInizio=1,$nBraniFine=0,$formato_rif="dv",$altrilink=1, $popup="n", $homepage="n") {
+function ricfrase($frase,$versione,$brano,$nBraniInizio=1,$nBraniFine=0,$formato_rif="dv",$altrilink=1, $popup="n") {
 global $libri_abb;
 
 		if ($formato_rif=="auto" && $versione=="C.E.I.")

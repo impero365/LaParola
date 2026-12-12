@@ -35,10 +35,7 @@ $sezione = "Testo della Bibbia";
 require("capo.php");
 require("ricfrase.php");
 
-//if ($homepage=="s")
-    ricfrase($frase,$versione,$brano,$nBraniInizio,$nBraniFine,$formato_rif,1,"n",$homepage);
-//else
-//    ricfrase($frase,$versione,$brano,$nBraniInizio,$nBraniFine,$formato_rif,1,"n",$homepage);
+ricfrase($frase,$versione,$brano,$nBraniInizio,$nBraniFine,$formato_rif,1,"n");
 
 // il seguente codice quasi uguale anche in testo.php
 include("geoip.inc");
