@@ -60,6 +60,10 @@ Berea: see "popup.js" in `browser-tests.md`.
   `testojsonp.php`, `greco/parola.php` and `vistesto.php`, one by one.
 - `browser-tests.js`: the same 160 tests, all at once: paste it in the browser
   console on the site to test; it prints a table of PASS / FAIL.
+- `utf8-test-cases.xlsx`: every test above (160 browser tests, 52 page checks) with
+  the problem, the steps to reproduce it by hand, the URL and the result on
+  laparola-pipeline.mpero.net and on www.laparola.net (and where the error shows
+  there). Results of 2026-12-12; it is not updated when the tests change.
 - `snapshot.mjs`: records 212 pages of the search and the reference parser and
   compares two recordings (Node 18 or later); `snapshots/before-utf8-parsers.json`
   is the pipeline site before the parsers moved to UTF-8.
