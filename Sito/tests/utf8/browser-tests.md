@@ -17,7 +17,7 @@ for another copy of the site, change the address.
 3. Paste the whole content of `browser-tests.js` and press Enter
    (Firefox may ask you to type `allow pasting` first).
 
-It runs the 160 tests below and prints a table with PASS, FAIL or NEEDS DATA
+It runs the 163 tests below and prints a table with PASS, FAIL or NEEDS DATA
 (the test needs database tables that are not imported on that site), then a
 summary line. The tests below have the same IDs, to check a single one by hand.
 
@@ -37,6 +37,9 @@ The H tests were added when the pages that declared `iso-8859-1` moved to UTF-8.
 On the code before, all fail except H7 and H9.
 
 The popup.js tests (PJ) were added with its fix: on the code before, PJ1–PJ4 fail.
+
+R20, N7 and N8 were added when the second `urldecode()` was removed from
+`tabella.php` and `nomi/nomi.php`: on the code before, all three fail.
 
 ## Checking one page by hand
 
@@ -262,6 +265,7 @@ continuo") and the "Non capisco" message, and that the page is valid UTF-8.
 | R17 | [testop.php, ASCII](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giovanni+3:16) | title "Giovanni 3:16" | same |
 | R18 | [testop.php, no reference](https://laparola-pipeline.mpero.net/testop.php) | title "Genesi 1:1" | same |
 | R19 | [old link with utf8=1](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%E8+1&utf8=1), then its "Indirizzo di questa pagina" | the link opens "Giosuè 1" with the right title | the link page shows "Giosu? 1" |
+| R20 | [Giovanni 3:16+17](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giovanni+3%3A16%2B17) | search box `Giovanni 3:16+17` (the reference as received) | box `Giovanni 3:16 17`: a second `urldecode()` turned `+` into a space |
 
 ## Search (ricerca.php, ricercap.php, ricercam.php, inserire_ricerca.php -> ricfrase.php)
 
@@ -410,6 +414,7 @@ screen), also with `homepage=s` (R2, R4).
 The names were looked up in Latin-1 and the result was converted again with
 `utf8_encode()`: "Belzebù" was not found, and the list showed `BelzebÃ¹`. The page
 now converts an old Latin-1 link when it reads it and queries the database in UTF-8.
+It also no longer decodes the name a second time with `urldecode()` (N7, N8).
 
 | ID | Open | Expected |
 |---|---|---|
@@ -419,6 +424,8 @@ now converts an old Latin-1 link when it reads it and queries the database in UT
 | N4 | [Abaddon](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Abaddon) | heading "Abaddon"; "L'angelo satanico dell'abisso (Ap 9:11)." (unchanged) |
 | N5 | [Bel](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Bel) | list starting Bela, Belbaim, Beliar; link `Belzeb%C3%B9` with text "Belzebù" |
 | N6 | [initial Belz](https://laparola-pipeline.mpero.net/nomi/nomi.php?i=1&nome=Belz) | same as N1 (unchanged) |
+| N7 | [Bel%2522](https://laparola-pipeline.mpero.net/nomi/nomi.php?nome=Bel%2522) | heading "Bel%22", the name as received (before: decoded twice, the `"` went into the SQL query) |
+| N8 | same as N7 | no "Fatal error", no "SQL syntax" (before: "You have an error in your SQL syntax") |
 
 ## Before and after: snapshot.mjs
 

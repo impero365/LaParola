@@ -58,9 +58,9 @@ Berea: see "popup.js" in `browser-tests.md`.
   The page must look the same as before: same title, no `Parse error`, valid UTF-8.
 - `browser-tests.md`: tests to run in the browser for `greco/font.php`,
   `testojsonp.php`, `greco/parola.php` and `vistesto.php`, one by one.
-- `browser-tests.js`: the same 160 tests, all at once: paste it in the browser
+- `browser-tests.js`: the same 163 tests, all at once: paste it in the browser
   console on the site to test; it prints a table of PASS / FAIL.
-- `utf8-test-cases.xlsx`: every test above (160 browser tests, 52 page checks) with
+- `utf8-test-cases.xlsx`: the 160 browser tests and 52 page checks of 2026-12-12 with
   the problem, the steps to reproduce it by hand, the URL and the result on
   laparola-pipeline.mpero.net and on www.laparola.net (and where the error shows
   there). Results of 2026-12-12; it is not updated when the tests change.

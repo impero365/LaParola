@@ -338,6 +338,10 @@
     return all(isUtf8(q), expect(title(q.text) === 'La Sacra Bibbia - Giosuè 1 (Nuova Riveduta)', 'title of the link: ' + title(q.text)),
       expect(h1s(q.text)[0] === 'Giosuè 1', 'heading of the link: ' + h1s(q.text)[0]));
   });
+  // The box printed the reference after a second urldecode(): "+" became a space.
+  // PHP has already decoded the request, so the box shows the reference as received.
+  reference('R20', 'testo: the box keeps a "+" (no second urldecode)', '/testo.php?riferimento=Giovanni+3%3A16%2B17',
+    {box: 'Giovanni 3:16+17'});
 
   // --- Search (ricerca.php, ricercap.php -> ricfrase.php) --------------------
   // The word index (Parole, Radici) is UTF-8; the search used to query it in Latin-1,
@@ -507,6 +511,12 @@
       expect(JSON.stringify(f.links.slice(0, 3)) === JSON.stringify(['Bela Bela', 'Belbaim Belbaim', 'Beliar Beliar']), 'first links: ' + JSON.stringify(f.links.slice(0, 3))),
       expect(f.links.includes('Belzeb%C3%B9 Belzebù'), 'no link "Belzeb%C3%B9 Belzebù": ' + JSON.stringify(f.links.filter(l => l.startsWith('Belz'))))));
   name('N6', 'names: initial Belz (unchanged)', '/nomi/nomi.php?i=1&nome=Belz', belzebu);
+  // The name was decoded a second time with urldecode() before the query, so a quote
+  // sent as %2522 reached the SQL ("SQL syntax" Fatal error). Now it stays "%22".
+  name('N7', 'names: no second urldecode (a quote sent as %2522)', '/nomi/nomi.php?nome=Bel%2522',
+    f => all(expect(f.h1 === 'Bel%22', 'heading: ' + f.h1)));
+  T('N8', 'names: no SQL error with %2522', '/nomi/nomi.php?nome=Bel%2522',
+    p => expect(!/Fatal error|SQL syntax/.test(p.text), 'the page shows a PHP or SQL error'));
 
   // --- run -------------------------------------------------------------------
   const results = [];

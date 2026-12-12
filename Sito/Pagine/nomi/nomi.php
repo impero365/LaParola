@@ -26,9 +26,7 @@ require("../capo.php");
 
         $problema = 0;
           // The database is UTF-8: query it in UTF-8.
-          $nomeSQL = urldecode($nome);
-          if (!mb_check_encoding($nomeSQL, "UTF-8"))
-            $nomeSQL = mb_convert_encoding($nomeSQL, "UTF-8", "ISO-8859-1");
+          $nomeSQL = $nome;
         if ($iniziale==1) {
           $Tipo = "Radice";
           $sql = "SELECT Radice,Descrizione FROM Radici WHERE (Radice LIKE \"".$nomeSQL."%\") AND NOT (Descrizione = \"\") ORDER BY Radice";
