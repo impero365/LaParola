@@ -81,13 +81,13 @@ body not matches /<b>(Fatal error|Parse error)<\/b>:/
 
 # ---------------------------------------------------------------------------
 # commentario/libro.php: htmlentities "UTF-8" on the book name from the database.
-# The name is "Giosu" here because Database/libri.txt (Latin-1) was cut short on import.
-# Once libri.txt is converted and imported again, change these to "Giosuè".
+# The name comes from Database/libri.txt, now UTF-8 (it was Latin-1 and was cut
+# short to "Giosu" on import).
 GET {{base}}/commentario/libro.php?n=6
 HTTP 200
 [Asserts]
-xpath "normalize-space(//title)" startsWith "La Sacra Bibbia - Commentario su Giosu"
-xpath "normalize-space(//h1)" startsWith "Giosu"
+xpath "normalize-space(//title)" == "La Sacra Bibbia - Commentario su Giosuè"
+xpath "normalize-space(//h1)" == "Giosuè"
 body not contains "&Atilde;"
 body not contains "Ã"
 body not matches /<b>(Fatal error|Parse error)<\/b>:/
@@ -103,12 +103,13 @@ body not matches /<b>(Fatal error|Parse error)<\/b>:/
 
 # ---------------------------------------------------------------------------
 # abbrev.php: str_replace("è", "&egrave;", Nome) now looks for UTF-8 "è",
-# which is what the database returns. Joshua's row depends on libri.txt (see above).
+# which is what the database returns. Joshua's name comes from libri.txt (see above).
 GET {{base}}/abbrev.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Abbreviazioni"
 body contains "<tr><td>Genesi</td><td>Gen</td>"
+body contains "<tr><td>Giosu&egrave;</td><td>Gios</td>"
 body not contains "Ã"
 body not matches /<b>(Fatal error|Parse error)<\/b>:/
 

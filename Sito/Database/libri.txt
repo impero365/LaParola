@@ -3,7 +3,7 @@ Esodo|Eso|
 Levitico|Le|
 Numeri|Nu|
 Deuteronomio|De|
-Giosuè|Gios|
+GiosuÃ¨|Gios|
 Giudici|Giudic|
 Rut|Ru|
 1Samuele|1Sam|

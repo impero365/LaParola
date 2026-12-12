@@ -106,7 +106,7 @@ The two emails (`quotcron.php`, `studi/pwspedita.php`) cannot be checked from th
 
 ## Known differences
 
-- `commentario/libro.php?n=6` and `abbrev.php` show "Giosu", not "Giosuè": the name
-  comes from the database, and `Database/libri.txt` (Latin-1) was cut short when it
-  was imported into the `utf8mb4` database. After `libri.txt` is converted and
-  imported again, change the `commentario/libro.php?n=6` checks to `== "Giosuè"`.
+- `Database/libri.txt` was Latin-1, so "Giosuè" was cut short to "Giosu" when it
+  was imported into the `utf8mb4` database (`commentario/libro.php?n=6`, `abbrev.php`).
+  It is now UTF-8 (converted with `iconv -f ISO-8859-1 -t UTF-8`, only that line
+  changed), and the checks expect "Giosuè".
