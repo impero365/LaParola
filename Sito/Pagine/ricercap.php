@@ -12,7 +12,7 @@ if ($versione=="")
 echo "<title>$frase</title>\n";
 ?>
 <link rel="stylesheet" href="/stili/stilebase.css" type="text/css" />
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 </head>
 <body>

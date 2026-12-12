@@ -6,7 +6,7 @@ $v = (isset($_REQUEST["v"])?$_REQUEST["v"]:"");
 <title>LaParola</title>
 <meta name="description" content="Video tutorials for a public domain program to study the Bible" />
 <meta name="keywords" content="video, tutorial,bible,the bible,holy bible,the holy bible,bible on line,bible online,bible on-line,laparola,Italian bible,italian,italy,gospel,psalm,gospels,psalms,jesus,christ,jesus christ,christ jesus,new testament,old testament,program,programme,christianity,religion,free,spirituality,catholic,christian" />
-<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1" />
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta name="robots" content="index,follow" />
 <meta http-equiv="content-language" content="en" />
 
