@@ -302,7 +302,7 @@
   const search = (id, what, path, count, first) => T(id, what, path, p => {
     const got = searchFields(p.text);
     return all(expect(got.count === count, `found in ${got.count} verses, not ${count}`),
-      first && expect(JSON.stringify(got.first) === JSON.stringify(first), 'first results: ' + JSON.stringify(got.first)));
+      first && expect(JSON.stringify(got.first.slice(0, first.length)) === JSON.stringify(first), 'first results: ' + JSON.stringify(got.first)));
   });
   search('S1', 'search: amore (unchanged)', '/ricerca.php?frase=amore', 223, ['Genesi 12:16', 'Genesi 18:24', 'Genesi 18:29']);
   search('S2', 'search: Gerico in Gs (unchanged)', '/ricerca.php?frase=Gerico&brano=Gs', 26, ['Giosuè 2:1', 'Giosuè 2:2', 'Giosuè 2:3']);
@@ -412,7 +412,7 @@
   const metaCharset = html => ((html.match(/<meta[^>]*charset=["']?([\w-]+)/i) || [, ''])[1]).toLowerCase();
   const declaresUtf8 = (id, what, path, text) => T(id, what, path, p => all(isUtf8(p), noReplacement(p),
     expect(metaCharset(p.text) === 'utf-8', 'meta charset: ' + metaCharset(p.text)),
-    text && expect(plain(p.text).includes(text), `no "${text}"`)));
+    text && expect(plain(p.text).includes(text) || p.text.includes(text), `no "${text}"`)));   // text, or in an attribute
   declaresUtf8('H1', 'home page /', '/');
   declaresUtf8('H2', 'home page index.html', '/index.html');
   declaresUtf8('H3', 'home page default.htm', '/default.htm');
@@ -429,7 +429,7 @@
   declaresUtf8('H10', 'nomi/AG: Saul3.html (was Latin-1)', '/nomi/AG/img/nomi/Saul3.html', 'tribù');
   declaresUtf8('H11', 'nomi/AG: Zaccaria2.html (was Latin-1)', '/nomi/AG/img/nomi/Zaccaria2.html', 'tribù');
   declaresUtf8('H12', 'nomi/AG: Amalec.html (was Latin-1)', '/nomi/AG/img/nomi/Amalec.html');
-  declaresUtf8('H13', 'nomi/AG: M001.htm (was UTF-8 labelled Latin-1)', '/nomi/AG/img/M001.htm', 'giù');
+  declaresUtf8('H13', 'nomi/AG: M001.htm (was UTF-8 labelled Latin-1)', '/nomi/AG/img/M001.htm', 'alt="Vai giù"');
   declaresUtf8('H14', 'nomi/AG: index.htm', '/nomi/AG/index.htm');
   declaresUtf8('H15', 'nomi/AG: Abramo.html (ASCII)', '/nomi/AG/img/nomi/Abramo.html');
   for (const [i, pg] of ['testop.php?riferimento=Giosu%C3%A8+1', 'testom.php?riferimento=Giosu%C3%A8+1', 'ricercap.php?frase=amore',

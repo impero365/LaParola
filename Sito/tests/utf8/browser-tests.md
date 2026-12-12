@@ -343,7 +343,7 @@ browser follows the `<meta>`.
 | H9 | [Giosuè 1 from the home page, UTF-8](https://laparola-pipeline.mpero.net/testo.php?riferimento=Giosu%C3%A8+1&homepage=s) | heading "Giosuè 1" |
 | H10–H11 | [Saul3.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Saul3.html), [Zaccaria2.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Zaccaria2.html) | utf-8, valid UTF-8, shows "tribù" (were Latin-1) |
 | H12 | [Amalec.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Amalec.html) | utf-8, valid UTF-8 (its `§` was Latin-1) |
-| H13 | [M001.htm](https://laparola-pipeline.mpero.net/nomi/AG/img/M001.htm) | utf-8, shows "giù" (was UTF-8 labelled Latin-1: showed `giÃ¹`) |
+| H13 | [M001.htm](https://laparola-pipeline.mpero.net/nomi/AG/img/M001.htm) | utf-8, image text `alt="Vai giù"` (was UTF-8 labelled Latin-1: showed `giÃ¹`) |
 | H14–H15 | [AG/index.htm](https://laparola-pipeline.mpero.net/nomi/AG/index.htm), [Abramo.html](https://laparola-pipeline.mpero.net/nomi/AG/img/nomi/Abramo.html) | utf-8 (ASCII pages: only the `<meta>` changed) |
 | H16–H25 | `testop.php`, `testom.php`, `ricercap.php`, `ricercam.php`, `inserisci_testo.php`, `program/index.php`, `addins.php`, `video.php`, `videotemplate.php`, `video_tutorial.php` | `<meta>` says utf-8, like their HTTP header |
 
