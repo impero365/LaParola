@@ -17,7 +17,7 @@ for another copy of the site, change the address.
 3. Paste the whole content of `browser-tests.js` and press Enter
    (Firefox may ask you to type `allow pasting` first).
 
-It runs the 158 tests below and prints a table with PASS, FAIL or NEEDS DATA
+It runs the 160 tests below and prints a table with PASS, FAIL or NEEDS DATA
 (the test needs database tables that are not imported on that site), then a
 summary line. The tests below have the same IDs, to check a single one by hand.
 
@@ -163,7 +163,7 @@ on other websites keep sending them (see "Reference of testo.php and testop.php"
 | B3 | same as B2 | tab title "Giosuè 1:1"; console check `OK` | **fails**: title "Giosu� 1:1", page not valid UTF-8 (`testop.php` prints the reference as received) |
 | B4 | [testop.php, UTF-8 link](https://laparola-pipeline.mpero.net/testop.php?riferimento=Giosu%C3%A8%201%3A1) | tab title "Giosuè 1:1"; heading "Giosuè 1:1" (what a fixed Berea would get) | passes |
 | B5 | [berea.js](https://laparola-pipeline.mpero.net/berea.js) (packed: the file other sites load) | builds the URLs with `encodeURIComponent()`, no `escape()` | **fails**: `escape(a)` twice |
-| B6 | [berea_codice.js](https://laparola-pipeline.mpero.net/berea_codice.js) (readable source of berea.js), lines 44 and 187 | same as B5 | **fails**: `escape(riferimento)` |
+| B6 | [berea_codice.js](https://laparola-pipeline.mpero.net/berea_codice.js) (readable source of berea.js), lines 44 and 193 | same as B5 | **fails**: `escape(riferimento)` |
 | B7 | berea.js | its `testoBrano("Giosuè 1:1")` and `popupRif("Giosuè 1:1")` build `…testojsonp.php?cb=scriptCallback&riferimento=Giosu%C3%A8%201%3A1` and `…testop.php?riferimento=Giosu%C3%A8%201%3A1` | **fails**: `Giosu%E8%201%3A1` |
 | B8 | berea_codice.js | same as B7 | **fails**: `Giosu%E8%201%3A1` |
 
@@ -176,6 +176,26 @@ from the console script.
 `berea.js` was changed by replacing the word `escape` in the packer's word list
 with `encodeURIComponent`: that word is used only by the two calls. Unpacked, the
 new file is the old one with exactly those two calls changed.
+
+### Mouse leaving the window (B9–B10)
+
+`mout()` runs when the mouse leaves a reference link. If it leaves the window, for
+example when coming back to a page with Indietro while the pointer is on the browser
+bar, the event has no `relatedTarget`, and `mout()` stopped with
+`TypeError: Cannot read properties of null (reading 'nodeName')`. Now it closes the
+box, like the `mouseout` handler of the whole page already did.
+
+To see it by hand: [Tutta la Bibbia, Giosuè 3](https://laparola-pipeline.mpero.net/bibbia/capitolo.php?libro=6&capitolo=3),
+move the mouse on a reference, click it, then go back: the console shows no error.
+
+| ID | File | Expected | Before the fix |
+|---|---|---|---|
+| B9 | berea.js | `mout()` with `relatedTarget` null empties the box and sets `LPNmout` | **fails**: `Cannot read properties of null (reading 'nodeName')` |
+| B10 | berea_codice.js | same as B9 | **fails**: same error |
+
+B9 and B10 run the real `mout()` with a fake page, so they can only be run from the
+console script. In the packed `berea.js` the check uses only words already in the
+packer's word list (`if`, `LPNmout`, `true`, `svuotaDiv`, `return`).
 
 ## popup.js (popup() and popupr())
 

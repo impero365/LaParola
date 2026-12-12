@@ -219,6 +219,26 @@
     try { return bereaCalls(bereaUrls(p.text)); }
     catch (e) { return 'cannot run berea_codice.js: ' + e.message; }
   });
+  // mout() runs when the mouse leaves a reference link. When it leaves the window (for
+  // example back on the page after Indietro), relatedTarget is null and mout() stopped
+  // with "Cannot read properties of null (reading 'nodeName')". It must close the box.
+  const bereaMout = code => {
+    const div = {innerHTML: 'passage', style: {zIndex: '1'}};
+    const node = () => ({setAttribute() {}, appendChild() {}, style: {}});
+    const fakeDocument = {createElement: node, createTextNode: t => ({nodeValue: t}), getElementsByTagName: () => [node()]};
+    const f = new Function('LPNnoscript', 'LPNversione', 'LPNDivRif', 'document', 'window',
+      code + '\n;return {mout, chiuso: () => LPNmout};')(true, '', div, fakeDocument, {});
+    try { f.mout({relatedTarget: null, toElement: null}); }
+    catch (e) { return 'mout() with relatedTarget null: ' + e.message; }
+    return all(expect(div.innerHTML === '', 'box not emptied'), expect(f.chiuso() === true, 'LPNmout not set'));
+  };
+  T('B9', 'berea.js: mouse leaving the window closes the box', '/berea.js', p => {
+    let code;
+    try { code = new Function('return ' + p.text.trim().replace(/^eval/, ''))(); }
+    catch (e) { return 'cannot unpack berea.js: ' + e.message; }
+    return bereaMout(code);
+  });
+  T('B10', 'berea_codice.js: mouse leaving the window closes the box', '/berea_codice.js', p => bereaMout(p.text));
 
   // --- popup.js: popup() and popupr(), called by hand in links ----------------
   // javascript:popup('Gv 3:16') opens testop.php, popupr('abba') opens ricercap.php.

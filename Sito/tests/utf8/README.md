@@ -58,7 +58,7 @@ Berea: see "popup.js" in `browser-tests.md`.
   The page must look the same as before: same title, no `Parse error`, valid UTF-8.
 - `browser-tests.md`: tests to run in the browser for `greco/font.php`,
   `testojsonp.php`, `greco/parola.php` and `vistesto.php`, one by one.
-- `browser-tests.js`: the same 158 tests, all at once: paste it in the browser
+- `browser-tests.js`: the same 160 tests, all at once: paste it in the browser
   console on the site to test; it prints a table of PASS / FAIL.
 - `snapshot.mjs`: records 212 pages of the search and the reference parser and
   compares two recordings (Node 18 or later); `snapshots/before-utf8-parsers.json`

@@ -169,6 +169,12 @@ function mout(e) {
 		var e = window.event;
 	}
 	var relTarg = e.relatedTarget || e.toElement;
+	if (!relTarg) {
+		// il mouse è uscito dalla finestra (es. tornando alla pagina con Indietro)
+		LPNmout = true;
+		svuotaDiv();
+		return;
+	}
 	var relTargNN = relTarg.nodeName.toLowerCase();
 	var relTargCLS = relTarg.className.toLowerCase();
 	while (relTarg != LPNDivRif && relTargNN != 'body' && relTargNN != 'a' && relTargNN != 'head' && relTargNN != 'html') {
