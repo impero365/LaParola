@@ -528,7 +528,7 @@ f13|f13|3|1|72|||||
 78|78|3|42|31|||||
 79|79|3|44|31|||||
 80|80|3|42|31|e|e|||
-81|81|3|53|2|At-Giuda meno At 4:8-7:17; 17:28-23:9|Acts-Jude except At 4:8­7:17; 17:28-23:9|||
+81|81|3|53|2|At-Giuda meno At 4:8-7:17; 17:28-23:9|Acts-Jude except At 4:8-7:17; 17:28-23:9|||
 82|82|3|35|31|At-Ap|Acts-Rev|||
 83|83|3|37|31|Mt-Gv|Mt-Jn|||
 84|84|3|42|31|||||
@@ -540,7 +540,7 @@ f13|f13|3|1|72|||||
 90|90|3|51|31|eap|eap|||
 91|91|3|37|31|At-Ap|Acts-Rev|||
 92|92|3|35|31|||||
-93|93|3|55|31|At-Ap meno 1C 16:17-2C 1:7; Eb 13:15-25; in un supplemento c'è Ap 1:1-2:5|Acts-Rev except 1C 16:17-2C 1:7; Heb 13:15-25; in a supplement is Ap 1:1-2:5|||
+93|93|3|55|31|At-Ap meno 1C 16:17-2C 1:7; Eb 13:15-25; in un supplemento c'Ã¨ Ap 1:1-2:5|Acts-Rev except 1C 16:17-2C 1:7; Heb 13:15-25; in a supplement is Ap 1:1-2:5|||
 94|94|3|43|31|At-Giuda|Acts-Jude|||
 94|94|3|42|2|Ap|Rev|||
 95|95|3|42|31|||||
@@ -2879,7 +2879,7 @@ f13|f13|3|1|72|||||
 2409|2409|3|43|31|||||
 2410|2410|3|1|31|||= 2266|= 2266|
 2411|2411|3|42|31|||||
-2412|2412|3|42|142|At-Giuda meno Rom 13:4-15:26; Ebr 13:7-16; in un supplemento c'è Ebr 12:28-13:6|Acts-Jude except Rom 13:4-15:26; Heb 13:7-16; in a supplement is 12:28-13:6|||
+2412|2412|3|42|142|At-Giuda meno Rom 13:4-15:26; Ebr 13:7-16; in un supplemento c'Ã¨ Ebr 12:28-13:6|Acts-Jude except Rom 13:4-15:26; Heb 13:7-16; in a supplement is 12:28-13:6|||
 2413|2413|3|1|31|||= 2268|= 2268|
 2414|2414|3|35|31|||||
 2415|2415|3|37|31|||||
@@ -3591,7 +3591,7 @@ l<sup>1590</sup>|l<sup>1590</sup>|4|43|31|a|a|||
 l<sup>1591</sup>|l<sup>1591</sup>|4|1|31|||= 1866|= 1866|
 l<sup>1599</sup>|l<sup>1599</sup>|4|33|31|e|e|Danneggiato|Damaged|
 l<sup>1602</sup>|l<sup>1602</sup>|4|16|31|e|e|Danneggiato|Damaged|
-l<sup>1604</sup>|l<sup>1604</sup>|4|5|31|||Frammenti; il lezionario più vecchio|Fragments; the oldest lectionary|
+l<sup>1604</sup>|l<sup>1604</sup>|4|5|31|||Frammenti; il lezionario piÃ¹ vecchio|Fragments; the oldest lectionary|
 l<sup>1610</sup>|l<sup>1610</sup>|4|44|31|e (Lu)|e (Lu)|||
 l<sup>1613</sup>|l<sup>1613</sup>|4|44|31|e|e|||
 l<sup>1627</sup>|l<sup>1627</sup>|4|37|31|e|e|Danneggiato|Damaged|
