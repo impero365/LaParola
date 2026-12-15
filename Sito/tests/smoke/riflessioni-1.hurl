@@ -160,6 +160,38 @@ xpath "normalize-space(//title)" == "La Sacra Bibbia - Che è degno (Apocalisse 
 regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
 regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
+# /riflessioni/apocalisse/apocalisse06.php
+GET {{base}}/riflessioni/apocalisse/apocalisse06.php
+HTTP 200
+[Asserts]
+xpath "normalize-space(//title)" == "La Sacra Bibbia - Di male in peggio (Apocalisse 6)"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
+
+# /riflessioni/apocalisse/apocalisse07.php
+GET {{base}}/riflessioni/apocalisse/apocalisse07.php
+HTTP 200
+[Asserts]
+xpath "normalize-space(//title)" == "La Sacra Bibbia - Sigillati contro i sigilli (Apocalisse 7)"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
+
+# /riflessioni/apocalisse/apocalisse08.php
+GET {{base}}/riflessioni/apocalisse/apocalisse08.php
+HTTP 200
+[Asserts]
+xpath "normalize-space(//title)" == "La Sacra Bibbia - Le forze del male (Apocalisse 8-9)"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
+
+# /riflessioni/apocalisse/apocalisse10.php
+GET {{base}}/riflessioni/apocalisse/apocalisse10.php
+HTTP 200
+[Asserts]
+xpath "normalize-space(//title)" == "La Sacra Bibbia - Il mistero e la testimonianza (Apocalisse 10)"
+regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
+regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
+
 # /riflessioni/apocalisse/index.php
 GET {{base}}/riflessioni/apocalisse/index.php
 HTTP 200
@@ -765,37 +797,5 @@ GET {{base}}/riflessioni/giudici/abimelec.php
 HTTP 200
 [Asserts]
 xpath "normalize-space(//title)" == "La Sacra Bibbia - Gedeone [parte 3]"
-regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
-regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
-
-# /riflessioni/giudici/ciclo_vita.php
-GET {{base}}/riflessioni/giudici/ciclo_vita.php
-HTTP 200
-[Asserts]
-xpath "normalize-space(//title)" == "La Sacra Bibbia - Il ciclo della vita (Giudici 1:1-2:9)"
-regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
-regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
-
-# /riflessioni/giudici/debora_barac_iael.php
-GET {{base}}/riflessioni/giudici/debora_barac_iael.php
-HTTP 200
-[Asserts]
-xpath "normalize-space(//title)" == "La Sacra Bibbia - Situazione storica e teologica (Giudici 1:1-2:9)"
-regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
-regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
-
-# /riflessioni/giudici/eud_samgar.php
-GET {{base}}/riflessioni/giudici/eud_samgar.php
-HTTP 200
-[Asserts]
-xpath "normalize-space(//title)" == "La Sacra Bibbia - Situazione storica e teologica (Giudici 1:1-2:9)"
-regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
-regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
-
-# /riflessioni/giudici/gedeone_1.php
-GET {{base}}/riflessioni/giudici/gedeone_1.php
-HTTP 200
-[Asserts]
-xpath "normalize-space(//title)" == "La Sacra Bibbia - Situazione storica e teologica (Giudici 1:1-2:9)"
 regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
 regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow

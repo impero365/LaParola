@@ -64,7 +64,7 @@ Perch&eacute; Dio toglie ogni (causa di) lacrima (Ap 21:4)
 </p>
 <p>Queste descrizioni sono quelle della nuova Gerusalemme,
 per cui questo capitolo ricapitola la storia del capitolo precedente ma dal punto di vista dei sigillati.
-Il sigillo di Dio non toglie la tribolazione e le difficolt‡ (i primi 5 sigilli),
+Il sigillo di Dio non toglie la tribolazione e le difficolt√† (i primi 5 sigilli),
 ma fa s&igrave; che i credenti attraversino la tribolazione e arrivino sicuri alla destinazione,
 cio&egrave; sotto la tenda di Dio.</p>
 

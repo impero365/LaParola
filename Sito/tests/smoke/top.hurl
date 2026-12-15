@@ -78,11 +78,11 @@ HTTP 200
 regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
 regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 
-# /letoggi.php?omese=12&ogiorno=5
-GET {{base}}/letoggi.php?omese=12&ogiorno=5
+# /letoggi.php?omese=12&ogiorno=15
+GET {{base}}/letoggi.php?omese=12&ogiorno=15
 HTTP 200
 [Asserts]
-xpath "normalize-space(//title)" == "La Sacra Bibbia - Lettura del giorno 5/12"
+xpath "normalize-space(//title)" == "La Sacra Bibbia - Lettura del giorno 15/12"
 regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists      # page broken: build red
 regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists  # page works: build yellow
 

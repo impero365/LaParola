@@ -200,6 +200,10 @@ riflessioni/apocalisse/apocalisse01b.php
 riflessioni/apocalisse/apocalisse02.php
 riflessioni/apocalisse/apocalisse04.php
 riflessioni/apocalisse/apocalisse05.php
+riflessioni/apocalisse/apocalisse06.php
+riflessioni/apocalisse/apocalisse07.php
+riflessioni/apocalisse/apocalisse08.php
+riflessioni/apocalisse/apocalisse10.php
 riflessioni/apocalisse/index.php
 riflessioni/discepoli/discepoli01.php
 riflessioni/discepoli/discepoli02.php
@@ -299,6 +303,7 @@ riflessioni/giuseppe/giuseppe04.php
 riflessioni/giuseppe/giuseppe05.php
 riflessioni/giuseppe/giuseppe06.php
 riflessioni/giuseppe/giuseppe07.php
+riflessioni/giuseppe/giuseppe08.php
 riflessioni/giuseppe/index.php
 riflessioni/index.php
 riflessioni/isaia/index.php
