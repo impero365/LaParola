@@ -48,14 +48,16 @@ regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists
 regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists
 
 # greco/index.php: variants of 1 Corinthians 6:14 (tables Varianti, Sostegno).
-# (c1) is the code "¢" of sostegno.sql: greco/index.php (still Latin-1) finds it only
-# when it is converted to UTF-8, like the data.
+# Papyrus P46 supports both readings, each by a different corrector: (c1) is the code "¢"
+# of sostegno.sql, (c2) is "ç". They are used only in this verse. greco/index.php (still
+# Latin-1) looks for one byte: it finds (c1) by chance (A2 is in C2 A2), but not (c2).
 GET {{base}}/greco/index.php?rif1=53&rif2=6:14&varianti=s
 HTTP 200
 [Asserts]
 body contains "Variant readings"
 body contains "ἐξεγερεῖ"
 body contains "p<sup>46</sup><sup>(c1)</sup>"
+body contains "p<sup>46</sup><sup>(c2)</sup>"
 body not contains "doesn't exist"
 regex /<b>((Fatal error|Parse error)<\/b>:[^\n]*)/ not exists
 regex /<b>((Warning|Notice|Deprecated)<\/b>:[^\n]*)/ not exists

@@ -26,8 +26,8 @@ hurl --test --variable base=https://laparola-pipeline.mpero.net *.hurl
 - On the pipeline site the import stops at `GVocab`: `gvocab.sql` has the old Greek
   font in the `RadiceFont` column, which is not valid UTF-8. The concordance,
   `parola.php` and the variants fail until it is imported.
-- The variants check also looks for `(c1)`, the code `¢` of `sostegno.sql`.
-  `greco/index.php` is still Latin-1 and looks for it as a Latin-1 byte, so it
-  passes only once that page is converted to UTF-8.
+- The variants check also looks for `(c1)` and `(c2)`, the codes `¢` and `ç` of
+  `sostegno.sql`. `greco/index.php` is still Latin-1 and looks for them as single
+  bytes: it finds `(c1)` by chance, but `(c2)` fails until the page is fixed.
 - On www.laparola.net `manoscritti.php` is not valid UTF-8 (Latin-1 data in its
   database), so its checks fail there.
