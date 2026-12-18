@@ -29,6 +29,9 @@ services:
       - --bind-address=0.0.0.0
       - --secure-file-priv=/var/lib/mysql-files
       - --innodb-autoinc-lock-mode=0
+      # Memory for caching tables (default 128M). Versetti alone is about 830 MB: with
+      # 128M, searching a common word (e.g. "dio") can read from disk every time.
+      - --innodb-buffer-pool-size=512M
     volumes:
       - dbdata:/var/lib/mysql
       # Import data, read by import-tool.sh with LOAD DATA INFILE.
